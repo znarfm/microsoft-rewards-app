@@ -11,7 +11,9 @@ kotlin {
 
 android {
     namespace = "com.znarfm.bing"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.znarfm.bing"
