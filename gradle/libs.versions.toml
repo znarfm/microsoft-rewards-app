@@ -1,17 +1,17 @@
 [versions]
-agp = "9.1.1"
-kotlin = "2.2.20"
-composeBom = "2026.11.00"
-coreKtx = "1.15.0"
-activityCompose = "1.10.0"
-lifecycle = "2.8.7"
-material3 = "1.5.0-rc01"
-workRuntimeKtx = "2.10.0"
-coroutinesAndroid = "1.9.0"
+agp = "9.5.3"
+kotlin = "2.4.21"
+composeBom = "2026.11.01"
+coreKtx = "1.19.1"
+activityCompose = "1.13.0"
+lifecycle = "2.11.1"
+material3 = "1.5.0"
+workRuntimeKtx = "2.12.0"
+coroutinesAndroid = "1.11.0"
 junit = "4.13.2"
 
 [libraries]
-androidx-compose-bom = { group = "androidx.compose", name = "compose-bom-beta", version.ref = "composeBom" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
