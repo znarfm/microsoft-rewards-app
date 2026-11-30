@@ -19,8 +19,8 @@ android {
         applicationId = "com.znarfm.bing"
         minSdk = 24
         targetSdk = 36
-        versionCode = 41
-        versionName = "2.5.9"
+        versionCode = 42
+        versionName = "2.5.10"
     }
 
     compileOptions {
