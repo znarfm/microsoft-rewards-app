@@ -1,12 +1,12 @@
 {
   "version": 2,
   "skills": {
-    "material-3-expressive": {
-      "source": "albermonte/android-skills",
-      "commit": "56725170c68f09a16d7ec9f3030f673b6d310e88",
+    "material-design-3": {
+      "source": "gdlbo/material-skill",
+      "commit": "2e5acea3cc53b786a2d925f401ab3ec310feb95b",
       "sourceType": "github",
-      "skillPath": "skills/material-3-expressive/SKILL.md",
-      "computedHash": "7fd2883720354412f4658b175c016a28b0ced970dc7a68f189687d3f1ddd2dfc"
+      "skillPath": "SKILL.md",
+      "computedHash": "e09c6d2715c83890b5f8e64a4ef4a01b4294b20c3abc1aa296548727d71fa275"
     },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
