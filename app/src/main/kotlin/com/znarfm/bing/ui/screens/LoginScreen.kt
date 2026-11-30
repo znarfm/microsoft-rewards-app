@@ -6,7 +6,7 @@ import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,12 +72,16 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
     var isLoading by remember { mutableStateOf(true) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
-    BackHandler(enabled = showWebView) {
-        val wv = webViewRef
-        if (wv != null && wv.canGoBack()) {
-            wv.goBack()
-        } else {
-            showWebView = false
+    PredictiveBackHandler(enabled = showWebView) { progress ->
+        try {
+            progress.collect {}
+            val wv = webViewRef
+            if (wv != null && wv.canGoBack()) {
+                wv.goBack()
+            } else {
+                showWebView = false
+            }
+        } catch (_: kotlinx.coroutines.CancellationException) {
         }
     }
 
@@ -161,8 +165,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                     shape = RoundedCornerShape(28.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    )
                 ) {
                     Column(
                         modifier = Modifier

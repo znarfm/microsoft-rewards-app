@@ -149,8 +149,8 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 1. Display & Behavior Card
-        ConfigSectionCard(
+        // 1. Display & Behavior Section
+        ConfigSection(
             title = "Display & behavior",
             icon = Icons.Rounded.Palette
         ) {
@@ -194,7 +194,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                                 Spacer(modifier = Modifier.size(ToggleButtonDefaults.IconSpacing))
                                 Text(
                                     text = mode.label,
-                                    maxLines = 1
+                                    maxLines = 2
                                 )
                             }
                         }
@@ -244,8 +244,8 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
             }
         }
 
-        // 2. Streak & Activity Card
-        ConfigSectionCard(
+        // 2. Streak & Activity Section
+        ConfigSection(
             title = "Streak & activity",
             icon = Icons.Rounded.LocalFireDepartment
         ) {
@@ -256,7 +256,8 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -265,7 +266,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         Icon(
                             imageVector = Icons.Rounded.LocalFireDepartment,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(26.dp)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -279,7 +280,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         Text(
                             text = "Current streak",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }
@@ -287,7 +288,8 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -296,7 +298,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         Icon(
                             imageVector = Icons.Rounded.EmojiEvents,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(26.dp)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -310,15 +312,15 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         Text(
                             text = "Best streak",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
             }
         }
 
-        // 3. Optimization & Automation Card
-        ConfigSectionCard(
+        // 3. Optimization & Automation Section
+        ConfigSection(
             title = "Optimization & automation",
             icon = Icons.Rounded.Speed
         ) {
@@ -345,8 +347,8 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
             }
         }
 
-        // 4. Reminders Card
-        ConfigSectionCard(
+        // 4. Reminders Section
+        ConfigSection(
             title = "Reminders",
             icon = Icons.Rounded.NotificationsActive
         ) {
@@ -356,7 +358,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                     count = 2,
                     onClick = { showTimePicker = true },
                     icon = Icons.Rounded.AccessTime,
-                    supportingText = "Tap time badge to customize schedule",
+                    supportingText = "Tap row to change time, or toggle switch",
                     trailingContent = {
                         ExpressiveSwitch(
                             checked = uiState.sendDailyReminder,
@@ -412,8 +414,8 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
             }
         }
 
-        // 5. App Info Card
-        ConfigSectionCard(
+        // 5. App Info Section
+        ConfigSection(
             title = "App",
             icon = Icons.Rounded.Info
         ) {
@@ -527,37 +529,31 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
 }
 
 @Composable
-private fun ConfigSectionCard(title: String, icon: ImageVector, content: @Composable () -> Unit) {
-    Card(
+private fun ConfigSection(title: String, icon: ImageVector, content: @Composable () -> Unit) {
+    Column(
         modifier = Modifier
             .widthIn(max = 600.dp)
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+            .fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 12.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    )
-                )
-            }
-            content()
+            )
         }
+        content()
     }
 }
 
@@ -571,11 +567,13 @@ private fun ConfigSegmentedItem(
     iconTint: Color = MaterialTheme.colorScheme.primary,
     supportingText: String? = null,
     supportingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier: Modifier = Modifier,
     trailingContent: (@Composable () -> Unit)? = null,
     titleContent: @Composable () -> Unit
 ) {
     SegmentedListItem(
         onClick = onClick,
+        modifier = modifier,
         shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
     ) {
@@ -627,10 +625,11 @@ private fun ConfigSwitchRow(
         onClick = { onCheckedChange(!checked) },
         icon = icon,
         supportingText = subtitle,
+        modifier = Modifier.semantics { role = Role.Switch },
         trailingContent = {
             ExpressiveSwitch(
                 checked = checked,
-                onCheckedChange = onCheckedChange
+                onCheckedChange = null
             )
         }
     ) {

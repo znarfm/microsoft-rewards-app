@@ -17,10 +17,12 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,9 +31,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -52,7 +56,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
@@ -60,7 +67,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -73,8 +84,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.znarfm.bing.ui.AppUiState
@@ -231,48 +245,17 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            snackbarHost = {
-                SnackbarHost(hostState = snackbarHostState)
-            },
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = "Bing Rewards Automator",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        )
-                    },
-                    subtitle = {
-                        StatusSubtitle(uiState = uiState)
-                    },
-                    actions = {
-                        StreakBadge(
-                            currentStreak = uiState.currentStreak,
-                            bestStreak = uiState.bestStreak
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        FilledTonalIconButton(
-                            onClick = { viewModel.openRewardsDashboard() },
-                            shapes = IconButtonDefaults.shapes()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.EmojiEvents,
-                                contentDescription = "Open Rewards dashboard"
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                    }
-                )
-            },
-            bottomBar = {
-                val searchSelected = uiState.selectedTab == 0
-                val configSelected = uiState.selectedTab == 1
-                ShortNavigationBar {
-                    ShortNavigationBarItem(
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 600.dp || maxHeight < 480.dp
+        val useSideBySide = maxWidth >= 600.dp || (maxHeight < 480.dp && maxWidth >= 480.dp)
+        val searchSelected = uiState.selectedTab == 0
+        val configSelected = uiState.selectedTab == 1
+
+        Row(modifier = Modifier.fillMaxSize()) {
+            if (useRail) {
+                NavigationRail {
+                    Spacer(modifier = Modifier.weight(1f))
+                    NavigationRailItem(
                         selected = searchSelected,
                         onClick = { if (!searchSelected) viewModel.selectTab(0) },
                         icon = {
@@ -283,7 +266,7 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         },
                         label = { Text("Search") }
                     )
-                    ShortNavigationBarItem(
+                    NavigationRailItem(
                         selected = configSelected,
                         onClick = { if (!configSelected) viewModel.selectTab(1) },
                         icon = {
@@ -294,37 +277,124 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         },
                         label = { Text("Config") }
                     )
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding)
-            ) {
-                if (uiState.selectedTab == 0) {
-                    SearchTabContent(
-                        uiState = uiState,
-                        viewModel = viewModel,
-                        persistentWebView = persistentWebView,
-                        backProgress = backProgress
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                scaleX = 1f - (backProgress * 0.06f)
-                                scaleY = 1f - (backProgress * 0.06f)
-                                alpha = 1f - (backProgress * 0.25f)
+
+            Scaffold(
+                modifier = Modifier.weight(1f),
+                snackbarHost = {
+                    SnackbarHost(hostState = snackbarHostState)
+                },
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = "Bing Rewards Automator",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            )
+                        },
+                        subtitle = {
+                            StatusSubtitle(uiState = uiState)
+                        },
+                        actions = {
+                            StreakBadge(
+                                currentStreak = uiState.currentStreak,
+                                bestStreak = uiState.bestStreak
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            TooltipBox(
+                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                    TooltipAnchorPosition.Below
+                                ),
+                                tooltip = { PlainTooltip { Text("Open Rewards dashboard") } },
+                                state = rememberTooltipState()
+                            ) {
+                                FilledTonalIconButton(
+                                    onClick = { viewModel.openRewardsDashboard() },
+                                    shapes = IconButtonDefaults.shapes()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.EmojiEvents,
+                                        contentDescription = "Open Rewards dashboard"
+                                    )
+                                }
                             }
-                    ) {
-                        ConfigScreen(
+                            Spacer(modifier = Modifier.width(12.dp))
+                        }
+                    )
+                },
+                bottomBar = {
+                    if (!useRail) {
+                        ShortNavigationBar {
+                            ShortNavigationBarItem(
+                                selected = searchSelected,
+                                onClick = { if (!searchSelected) viewModel.selectTab(0) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (searchSelected) {
+                                            Icons.Rounded.Search
+                                        } else {
+                                            Icons.Outlined.Search
+                                        },
+                                        contentDescription = null
+                                    )
+                                },
+                                label = { Text("Search") }
+                            )
+                            ShortNavigationBarItem(
+                                selected = configSelected,
+                                onClick = { if (!configSelected) viewModel.selectTab(1) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (configSelected) {
+                                            Icons.Rounded.Settings
+                                        } else {
+                                            Icons.Outlined.Settings
+                                        },
+                                        contentDescription = null
+                                    )
+                                },
+                                label = { Text("Config") }
+                            )
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
+                ) {
+                    if (uiState.selectedTab == 0) {
+                        SearchTabContent(
                             uiState = uiState,
                             viewModel = viewModel,
-                            onExitApp = onExitApp
+                            persistentWebView = persistentWebView,
+                            useSideBySide = useSideBySide,
+                            backProgress = backProgress
                         )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = 1f - (backProgress * 0.06f)
+                                    scaleY = 1f - (backProgress * 0.06f)
+                                    alpha = 1f - (backProgress * 0.25f)
+                                }
+                        ) {
+                            ConfigScreen(
+                                uiState = uiState,
+                                viewModel = viewModel,
+                                onExitApp = onExitApp
+                            )
+                        }
                     }
                 }
             }
@@ -390,10 +460,16 @@ private fun StreakBadge(currentStreak: Int, bestStreak: Int) {
         bestStreak > 0 -> "🏆 Best $bestStreak"
         else -> "🔥 0"
     }
+    val accessibleLabel = when {
+        currentStreak > 0 -> "Current streak: $currentStreak days"
+        bestStreak > 0 -> "Best streak: $bestStreak days"
+        else -> "Current streak: 0 days"
+    }
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.semantics { contentDescription = accessibleLabel }
     ) {
         Text(
             text = label,
@@ -406,240 +482,284 @@ private fun StreakBadge(currentStreak: Int, bestStreak: Int) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SearchTabContent(
     uiState: AppUiState,
     viewModel: SearchViewModel,
     persistentWebView: WebView,
+    useSideBySide: Boolean,
     backProgress: Float = 0f
 ) {
-    val isSearching = uiState.searchState is SearchState.InProgress
-    val bottomCardPadding = 12.dp
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Embedded Bing WebView Container (Top)
-        Card(
+    if (useSideBySide) {
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 10.dp)
-                .graphicsLayer {
-                    if (backProgress > 0f) {
-                        scaleX = 1f - (backProgress * 0.06f)
-                        scaleY = 1f - (backProgress * 0.06f)
-                        alpha = 1f - (backProgress * 0.25f)
-                    }
-                },
-            shape = RoundedCornerShape(24.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                .fillMaxSize()
+                .imePadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = {
-                    (persistentWebView.parent as? ViewGroup)?.removeView(persistentWebView)
-                    persistentWebView
-                }
+            WebViewCard(
+                persistentWebView = persistentWebView,
+                backProgress = backProgress,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+            SearchControlsCard(
+                uiState = uiState,
+                viewModel = viewModel,
+                modifier = Modifier
+                    .width(340.dp)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
             )
         }
-
-        // Search Controls Card (Bottom)
-        Card(
+    } else {
+        Column(
             modifier = Modifier
-                .widthIn(max = 600.dp)
-                .fillMaxWidth()
-                .padding(bottom = bottomCardPadding),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            )
+                .fillMaxSize()
+                .imePadding()
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(
+            WebViewCard(
+                persistentWebView = persistentWebView,
+                backProgress = backProgress,
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(top = 4.dp, bottom = 10.dp)
+            )
+            SearchControlsCard(
+                uiState = uiState,
+                viewModel = viewModel,
+                modifier = Modifier
+                    .widthIn(max = 600.dp)
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WebViewCard(
+    persistentWebView: WebView,
+    backProgress: Float,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.graphicsLayer {
+            if (backProgress > 0f) {
+                scaleX = 1f - (backProgress * 0.06f)
+                scaleY = 1f - (backProgress * 0.06f)
+                alpha = 1f - (backProgress * 0.25f)
+            }
+        },
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        )
+    ) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = {
+                (persistentWebView.parent as? ViewGroup)?.removeView(persistentWebView)
+                persistentWebView
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SearchControlsCard(
+    uiState: AppUiState,
+    viewModel: SearchViewModel,
+    modifier: Modifier = Modifier
+) {
+    val isSearching = uiState.searchState is SearchState.InProgress
+
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Search Count & Delay inputs
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Search Count & Delay inputs
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedTextField(
-                        value = uiState.searchCountText,
-                        onValueChange = { viewModel.updateSearchCount(it) },
-                        enabled = !isSearching,
-                        label = { Text("Search count") },
-                        leadingIcon = {
-                            Icon(Icons.Rounded.Search, contentDescription = null)
-                        },
-                        isError = uiState.countError != null,
-                        supportingText = uiState.countError?.let { err -> { Text(err) } },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.weight(1f)
-                    )
+                OutlinedTextField(
+                    value = uiState.searchCountText,
+                    onValueChange = { viewModel.updateSearchCount(it) },
+                    enabled = !isSearching,
+                    label = { Text("Search count") },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Search, contentDescription = null)
+                    },
+                    isError = uiState.countError != null,
+                    supportingText = uiState.countError?.let { err -> { Text(err) } },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f)
+                )
 
-                    OutlinedTextField(
-                        value = uiState.searchDelayText,
-                        onValueChange = { viewModel.updateSearchDelay(it) },
-                        enabled = !isSearching,
-                        label = { Text("Delay (s)") },
-                        leadingIcon = {
-                            Icon(Icons.Rounded.Timer, contentDescription = null)
-                        },
-                        isError = uiState.delayError != null,
-                        supportingText = uiState.delayError?.let { err -> { Text(err) } },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                OutlinedTextField(
+                    value = uiState.searchDelayText,
+                    onValueChange = { viewModel.updateSearchDelay(it) },
+                    enabled = !isSearching,
+                    label = { Text("Delay (s)") },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Timer, contentDescription = null)
+                    },
+                    isError = uiState.delayError != null,
+                    supportingText = uiState.delayError?.let { err -> { Text(err) } },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
-                // Active Search Progress Card
-                AnimatedVisibility(
-                    visible = isSearching,
-                    enter = expandVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                        fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
-                    exit = shrinkVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                        fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec())
-                ) {
-                    val progressState = uiState.searchState as? SearchState.InProgress
-                    if (progressState != null) {
-                        val frac = progressState.fraction
-                        val percent = progressState.percent
-                        val delaySec = uiState.searchDelayText.toDoubleOrNull() ?: 15.0
-                        val remainingSearches = (progressState.total - progressState.current).coerceAtLeast(0)
-                        val estTotalSeconds = (remainingSearches * (delaySec + 0.5)).roundToInt() +
-                            progressState.remainingSeconds
-                        val estMin = estTotalSeconds / 60
-                        val estSec = estTotalSeconds % 60
-                        val estFormatted = if (estMin > 0) "~${estMin}m ${estSec}s left" else "~${estSec}s left"
+            // Active Search Progress Card
+            AnimatedVisibility(
+                visible = isSearching,
+                enter = expandVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                    fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = shrinkVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                    fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec())
+            ) {
+                val progressState = uiState.searchState as? SearchState.InProgress
+                if (progressState != null) {
+                    val frac = progressState.fraction
+                    val percent = progressState.percent
+                    val delaySec = uiState.searchDelayText.toDoubleOrNull() ?: 15.0
+                    val remainingSearches = (progressState.total - progressState.current).coerceAtLeast(0)
+                    val estTotalSeconds = (remainingSearches * (delaySec + 0.5)).roundToInt() +
+                        progressState.remainingSeconds
+                    val estMin = estTotalSeconds / 60
+                    val estSec = estTotalSeconds % 60
+                    val estFormatted = if (estMin > 0) "~${estMin}m ${estSec}s left" else "~${estSec}s left"
 
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        if (progressState.remainingSeconds == 0) {
-                                            LoadingIndicator(modifier = Modifier.size(18.dp))
-                                        }
-                                        Text(
-                                            text = if (progressState.remainingSeconds > 0) {
-                                                "Next search in ${progressState.remainingSeconds}s…"
-                                            } else {
-                                                "Searching…"
-                                            },
-                                            style = MaterialTheme.typography.labelLarge.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                fontFeatureSettings = "tnum"
-                                            ),
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
+                                    if (progressState.remainingSeconds == 0) {
+                                        LoadingIndicator(modifier = Modifier.size(18.dp))
                                     }
-                                    Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                    ) {
-                                        Text(
-                                            text = "$percent%",
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                fontFeatureSettings = "tnum"
-                                            ),
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                        )
-                                    }
+                                    Text(
+                                        text = if (progressState.remainingSeconds > 0) {
+                                            "Next search in ${progressState.remainingSeconds}s…"
+                                        } else {
+                                            "Searching…"
+                                        },
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontFeatureSettings = "tnum"
+                                        ),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
                                 }
-
-                                ExpressiveWavyProgress(
-                                    progress = frac,
-                                    indeterminate = progressState.current == 0,
-                                    contentDescription = "Search progress: " +
-                                        "${progressState.current} of ${progressState.total}",
-                                    modifier = Modifier.fillMaxWidth()
+                                Text(
+                                    text = "$percent%",
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary
                                 )
+                            }
 
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "${progressState.current}/${progressState.total} completed",
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontFeatureSettings = "tnum"
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text(
-                                        text = estFormatted,
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontFeatureSettings = "tnum"
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                            ExpressiveWavyProgress(
+                                progress = frac,
+                                indeterminate = progressState.current == 0,
+                                contentDescription = "Search progress: " +
+                                    "${progressState.current} of ${progressState.total}",
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${progressState.current}/${progressState.total} completed",
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = estFormatted,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
                 }
+            }
 
-                // Start / Cancel Button
-                Button(
-                    onClick = {
-                        if (isSearching) {
-                            viewModel.cancelSearch()
-                        } else {
-                            viewModel.startSearch()
-                        }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                    colors = if (isSearching) {
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError
-                        )
+            // Start / Cancel Button
+            Button(
+                onClick = {
+                    if (isSearching) {
+                        viewModel.cancelSearch()
                     } else {
-                        ButtonDefaults.buttonColors()
-                    },
-                    contentPadding = ButtonDefaults.ContentPadding,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isSearching) Icons.Rounded.Cancel else Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                        viewModel.startSearch()
+                    }
+                },
+                shapes = ButtonDefaults.shapes(),
+                colors = if (isSearching) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
                     )
-                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(
-                        text = if (isSearching) "Cancel search" else "Start search",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
+                } else {
+                    ButtonDefaults.buttonColors()
+                },
+                contentPadding = ButtonDefaults.ContentPadding,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+            ) {
+                Icon(
+                    imageVector = if (isSearching) Icons.Rounded.Cancel else Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                Text(
+                    text = if (isSearching) "Cancel search" else "Start search",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                )
             }
         }
     }
