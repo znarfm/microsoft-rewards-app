@@ -1,6 +1,7 @@
 [tools]
 java = "17"
 gradle = "9.3.1"
+ktlint = "latest"
 
 [tasks.test]
 description = "Run unit tests"
@@ -13,3 +14,11 @@ run = "./gradlew assembleRelease"
 [tasks.bundle]
 description = "Build release bundle (AAB)"
 run = "./gradlew bundleRelease"
+
+[tasks.lint]
+description = "Run ktlint check"
+run = 'ktlint "app/src/**/*.kt" "*.kts" "app/*.kts"'
+
+[tasks.format]
+description = "Format Kotlin files with ktlint"
+run = 'ktlint --format "app/src/**/*.kt" "*.kts" "app/*.kts"'

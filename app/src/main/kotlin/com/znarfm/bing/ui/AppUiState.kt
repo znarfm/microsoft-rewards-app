@@ -5,11 +5,7 @@ import com.znarfm.bing.utils.UpdateChecker
 
 sealed interface SearchState {
     data object Idle : SearchState
-    data class InProgress(
-        val current: Int,
-        val total: Int,
-        val remainingSeconds: Int = 0
-    ) : SearchState {
+    data class InProgress(val current: Int, val total: Int, val remainingSeconds: Int = 0) : SearchState {
         val fraction: Float
             get() = if (total > 0) (current.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
         val percent: Int
@@ -50,8 +46,4 @@ data class AppUiState(
     val updateDownloadProgress: Float = 0f
 )
 
-data class PageLoadResult(
-    val url: String?,
-    val success: Boolean,
-    val error: String? = null
-)
+data class PageLoadResult(val url: String?, val success: Boolean, val error: String? = null)

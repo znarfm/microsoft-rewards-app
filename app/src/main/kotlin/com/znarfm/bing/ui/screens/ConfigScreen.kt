@@ -104,11 +104,7 @@ private val ThemeOptionRows = listOf(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ConfigScreen(
-    uiState: AppUiState,
-    viewModel: SearchViewModel,
-    onExitApp: () -> Unit
-) {
+fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () -> Unit) {
     val context = LocalContext.current
     var showTimePicker by remember { mutableStateOf(false) }
     var showExitConfirm by remember { mutableStateOf(false) }
@@ -531,11 +527,7 @@ fun ConfigScreen(
 }
 
 @Composable
-private fun ConfigSectionCard(
-    title: String,
-    icon: ImageVector,
-    content: @Composable () -> Unit
-) {
+private fun ConfigSectionCard(title: String, icon: ImageVector, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier
             .widthIn(max = 600.dp)

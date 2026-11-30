@@ -65,9 +65,7 @@ private const val MICROSOFT_LOGIN_URL =
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun LoginScreen(
-    onLoggedIn: () -> Unit
-) {
+fun LoginScreen(onLoggedIn: () -> Unit) {
     var showWebView by remember { mutableStateOf(false) }
     var showSkipDialog by remember { mutableStateOf(false) }
     var loadingProgress by remember { mutableFloatStateOf(0f) }
@@ -95,7 +93,8 @@ fun LoginScreen(
             },
             text = {
                 Text(
-                    text = "Without signing in to your Microsoft account, your Bing searches may not earn Microsoft Rewards points. You can still sign in anytime inside the Search tab browser."
+                    text = "Without signing in to your Microsoft account, your Bing searches may not earn " +
+                        "Microsoft Rewards points. You can still sign in anytime inside the Search tab browser."
                 )
             },
             confirmButton = {
@@ -199,7 +198,8 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "Sign in with your Microsoft account so your automated Bing searches count toward your daily Microsoft Rewards points.",
+                            text = "Sign in with your Microsoft account so your automated Bing searches count " +
+                                "toward your daily Microsoft Rewards points.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center

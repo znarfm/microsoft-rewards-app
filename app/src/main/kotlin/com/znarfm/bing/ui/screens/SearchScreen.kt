@@ -92,11 +92,7 @@ import kotlin.math.roundToInt
 )
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun SearchScreen(
-    uiState: AppUiState,
-    viewModel: SearchViewModel,
-    onExitApp: () -> Unit
-) {
+fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () -> Unit) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var canGoBackInWebView by remember { mutableStateOf(false) }
@@ -135,11 +131,7 @@ fun SearchScreen(
                     mainFrameErrorDesc = null
                 }
 
-                override fun onReceivedError(
-                    view: WebView?,
-                    request: WebResourceRequest?,
-                    error: WebResourceError?
-                ) {
+                override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                     super.onReceivedError(view, request, error)
                     if (request?.isForMainFrame == true) {
                         mainFrameFailed = true
@@ -367,7 +359,9 @@ private fun StatusSubtitle(uiState: AppUiState) {
             }
             MaterialTheme.colorScheme.primary to text
         }
+
         uiState.isCompletedToday -> MaterialTheme.colorScheme.primary to "Completed today"
+
         else -> MaterialTheme.colorScheme.tertiary to "Pending today"
     }
 
@@ -390,10 +384,7 @@ private fun StatusSubtitle(uiState: AppUiState) {
 }
 
 @Composable
-private fun StreakBadge(
-    currentStreak: Int,
-    bestStreak: Int
-) {
+private fun StreakBadge(currentStreak: Int, bestStreak: Int) {
     val label = when {
         currentStreak > 0 -> "🔥 $currentStreak"
         bestStreak > 0 -> "🏆 Best $bestStreak"
@@ -586,7 +577,8 @@ private fun SearchTabContent(
                                 ExpressiveWavyProgress(
                                     progress = frac,
                                     indeterminate = progressState.current == 0,
-                                    contentDescription = "Search progress: ${progressState.current} of ${progressState.total}",
+                                    contentDescription = "Search progress: " +
+                                        "${progressState.current} of ${progressState.total}",
                                     modifier = Modifier.fillMaxWidth()
                                 )
 

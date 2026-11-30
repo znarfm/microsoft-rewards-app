@@ -7,13 +7,13 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.znarfm.bing.BuildConfig
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 object UpdateChecker {
 
@@ -71,10 +71,7 @@ object UpdateChecker {
             .mapNotNull { it.toIntOrNull() }
     }
 
-    fun selectBestApkAsset(
-        assets: List<Pair<String, String>>,
-        supportedAbis: List<String>
-    ): Pair<String, String>? {
+    fun selectBestApkAsset(assets: List<Pair<String, String>>, supportedAbis: List<String>): Pair<String, String>? {
         val apkAssets = assets.filter { it.first.endsWith(".apk", ignoreCase = true) }
         if (apkAssets.isEmpty()) return null
 
@@ -89,11 +86,7 @@ object UpdateChecker {
         return apkAssets.firstOrNull()
     }
 
-    fun parseLatestReleaseJson(
-        jsonStr: String,
-        currentVersion: String,
-        supportedAbis: List<String>
-    ): ReleaseInfo? {
+    fun parseLatestReleaseJson(jsonStr: String, currentVersion: String, supportedAbis: List<String>): ReleaseInfo? {
         val root = JsonParser(jsonStr).parseValue() as? Map<*, *> ?: return null
         val tagName = root["tag_name"] as? String ?: return null
         if (!isNewerVersion(currentVersion, tagName)) return null
@@ -164,10 +157,12 @@ object UpdateChecker {
                 if (pos >= input.length) return null
                 when (input[pos]) {
                     ',' -> pos++
+
                     '}' -> {
                         pos++
                         return map
                     }
+
                     else -> return null
                 }
             }
@@ -189,10 +184,12 @@ object UpdateChecker {
                 if (pos >= input.length) return null
                 when (input[pos]) {
                     ',' -> pos++
+
                     ']' -> {
                         pos++
                         return list
                     }
+
                     else -> return null
                 }
             }
@@ -207,15 +204,22 @@ object UpdateChecker {
                 val c = input[pos++]
                 when (c) {
                     '"' -> return sb.toString()
+
                     '\\' -> {
                         if (pos >= input.length) return null
                         when (val esc = input[pos++]) {
                             '"', '\\', '/' -> sb.append(esc)
+
                             'b' -> sb.append('\b')
+
                             'f' -> sb.append('\u000C')
+
                             'n' -> sb.append('\n')
+
                             'r' -> sb.append('\r')
+
                             't' -> sb.append('\t')
+
                             'u' -> {
                                 if (pos + 4 <= input.length) {
                                     val code = input.substring(pos, pos + 4).toIntOrNull(16)
@@ -229,27 +233,29 @@ object UpdateChecker {
                                     return null
                                 }
                             }
+
                             else -> sb.append(esc)
                         }
                     }
+
                     else -> sb.append(c)
                 }
             }
             return null
         }
 
-        private fun parseBoolean(): Boolean? {
-            return when {
-                input.startsWith("true", pos) -> {
-                    pos += 4
-                    true
-                }
-                input.startsWith("false", pos) -> {
-                    pos += 5
-                    false
-                }
-                else -> null
+        private fun parseBoolean(): Boolean? = when {
+            input.startsWith("true", pos) -> {
+                pos += 4
+                true
             }
+
+            input.startsWith("false", pos) -> {
+                pos += 5
+                false
+            }
+
+            else -> null
         }
 
         private fun parseNull(): Any? {
@@ -286,114 +292,110 @@ object UpdateChecker {
         }
     }
 
-    suspend fun fetchLatestRelease(
-        currentVersion: String = BuildConfig.VERSION_NAME
-    ): Result<ReleaseInfo?> = withContext(Dispatchers.IO) {
-        runCatching {
-            val url = URL(GITHUB_LATEST_RELEASE_URL)
-            val connection = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", USER_AGENT)
-                instanceFollowRedirects = true
-            }
-
-            try {
-                val responseCode = connection.responseCode
-                if (responseCode !in 200..299) {
-                    val err = connection.errorStream?.bufferedReader()?.use { it.readText() }
-                    throw IllegalStateException("GitHub API HTTP $responseCode: $err")
-                }
-
-                val jsonResponse = connection.inputStream.bufferedReader().use { it.readText() }
-                val abis = Build.SUPPORTED_ABIS.toList()
-                parseLatestReleaseJson(jsonResponse, currentVersion, abis)
-            } finally {
-                connection.disconnect()
-            }
-        }
-    }
-
-    suspend fun downloadApk(
-        context: Context,
-        downloadUrl: String,
-        onProgress: (Float) -> Unit
-    ): Result<File> = withContext(Dispatchers.IO) {
-        runCatching {
-            val updatesDir = File(context.cacheDir, "updates").apply {
-                if (!exists()) mkdirs()
-            }
-            val apkFile = File(updatesDir, "update.apk")
-            if (apkFile.exists()) {
-                apkFile.delete()
-            }
-
-            var currentUrl = downloadUrl
-            var connection: HttpURLConnection
-            var redirects = 0
-            val maxRedirects = 5
-
-            while (true) {
-                if (!isTrustedHttpsUrl(currentUrl)) {
-                    throw IllegalArgumentException("Refusing non-HTTPS download URL: $currentUrl")
-                }
-                val url = URL(currentUrl)
-                connection = (url.openConnection() as HttpURLConnection).apply {
+    suspend fun fetchLatestRelease(currentVersion: String = BuildConfig.VERSION_NAME): Result<ReleaseInfo?> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val url = URL(GITHUB_LATEST_RELEASE_URL)
+                val connection = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
                     connectTimeout = TIMEOUT_MS
                     readTimeout = TIMEOUT_MS
+                    setRequestProperty("Accept", "application/vnd.github+json")
                     setRequestProperty("User-Agent", USER_AGENT)
-                    instanceFollowRedirects = false
+                    instanceFollowRedirects = true
                 }
 
-                val code = connection.responseCode
-                if (code in 300..399) {
-                    val location = connection.getHeaderField("Location")
-                    connection.disconnect()
-                    if (location != null && redirects < maxRedirects) {
-                        currentUrl = location
-                        redirects++
-                        continue
-                    } else {
-                        throw IllegalStateException("Too many redirects or missing location: $code")
+                try {
+                    val responseCode = connection.responseCode
+                    if (responseCode !in 200..299) {
+                        val err = connection.errorStream?.bufferedReader()?.use { it.readText() }
+                        throw IllegalStateException("GitHub API HTTP $responseCode: $err")
                     }
-                }
 
-                if (code !in 200..299) {
+                    val jsonResponse = connection.inputStream.bufferedReader().use { it.readText() }
+                    val abis = Build.SUPPORTED_ABIS.toList()
+                    parseLatestReleaseJson(jsonResponse, currentVersion, abis)
+                } finally {
                     connection.disconnect()
-                    throw IllegalStateException("Download failed with HTTP $code")
                 }
-                break
             }
+        }
 
-            try {
-                val contentLength = connection.contentLength.toLong()
-                val inputStream: InputStream = connection.inputStream
-                val outputStream = FileOutputStream(apkFile)
+    suspend fun downloadApk(context: Context, downloadUrl: String, onProgress: (Float) -> Unit): Result<File> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val updatesDir = File(context.cacheDir, "updates").apply {
+                    if (!exists()) mkdirs()
+                }
+                val apkFile = File(updatesDir, "update.apk")
+                if (apkFile.exists()) {
+                    apkFile.delete()
+                }
 
-                outputStream.use { out ->
-                    inputStream.use { inp ->
-                        val buffer = ByteArray(BUFFER_SIZE)
-                        var bytesRead: Int
-                        var totalRead = 0L
+                var currentUrl = downloadUrl
+                var connection: HttpURLConnection
+                var redirects = 0
+                val maxRedirects = 5
 
-                        while (inp.read(buffer).also { bytesRead = it } != -1) {
-                            out.write(buffer, 0, bytesRead)
-                            totalRead += bytesRead
-                            if (contentLength > 0L) {
-                                val progress = (totalRead.toFloat() / contentLength.toFloat()).coerceIn(0f, 1f)
-                                onProgress(progress)
+                while (true) {
+                    if (!isTrustedHttpsUrl(currentUrl)) {
+                        throw IllegalArgumentException("Refusing non-HTTPS download URL: $currentUrl")
+                    }
+                    val url = URL(currentUrl)
+                    connection = (url.openConnection() as HttpURLConnection).apply {
+                        connectTimeout = TIMEOUT_MS
+                        readTimeout = TIMEOUT_MS
+                        setRequestProperty("User-Agent", USER_AGENT)
+                        instanceFollowRedirects = false
+                    }
+
+                    val code = connection.responseCode
+                    if (code in 300..399) {
+                        val location = connection.getHeaderField("Location")
+                        connection.disconnect()
+                        if (location != null && redirects < maxRedirects) {
+                            currentUrl = location
+                            redirects++
+                            continue
+                        } else {
+                            throw IllegalStateException("Too many redirects or missing location: $code")
+                        }
+                    }
+
+                    if (code !in 200..299) {
+                        connection.disconnect()
+                        throw IllegalStateException("Download failed with HTTP $code")
+                    }
+                    break
+                }
+
+                try {
+                    val contentLength = connection.contentLength.toLong()
+                    val inputStream: InputStream = connection.inputStream
+                    val outputStream = FileOutputStream(apkFile)
+
+                    outputStream.use { out ->
+                        inputStream.use { inp ->
+                            val buffer = ByteArray(BUFFER_SIZE)
+                            var bytesRead: Int
+                            var totalRead = 0L
+
+                            while (inp.read(buffer).also { bytesRead = it } != -1) {
+                                out.write(buffer, 0, bytesRead)
+                                totalRead += bytesRead
+                                if (contentLength > 0L) {
+                                    val progress = (totalRead.toFloat() / contentLength.toFloat()).coerceIn(0f, 1f)
+                                    onProgress(progress)
+                                }
                             }
                         }
                     }
+                    apkFile
+                } finally {
+                    connection.disconnect()
                 }
-                apkFile
-            } finally {
-                connection.disconnect()
             }
         }
-    }
 
     fun installApk(context: Context, apkFile: File): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

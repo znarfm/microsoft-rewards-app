@@ -34,9 +34,7 @@ import com.znarfm.bing.utils.UpdateChecker
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun LoginReminderDialog(
-    onConfirm: (dontShowAgain: Boolean) -> Unit
-) {
+fun LoginReminderDialog(onConfirm: (dontShowAgain: Boolean) -> Unit) {
     var dontShowAgain by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = { onConfirm(dontShowAgain) },
@@ -50,7 +48,8 @@ fun LoginReminderDialog(
         text = {
             Column {
                 Text(
-                    text = "Before starting your automated searches, please verify that your Microsoft account is signed in inside the Bing browser below so your points are credited."
+                    text = "Before starting your automated searches, please verify that your Microsoft account is " +
+                        "signed in inside the Bing browser below so your points are credited."
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
@@ -202,10 +201,7 @@ fun ReminderTimePickerDialog(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ExitConfirmDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
+fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),

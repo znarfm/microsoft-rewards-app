@@ -1,15 +1,12 @@
 package com.znarfm.bing.notifications
- 
+
 import android.content.Context
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.znarfm.bing.data.PreferencesRepository
 import java.util.Calendar
 
-class DailyReminderWorker(
-    appContext: Context,
-    workerParams: WorkerParameters
-) : Worker(appContext, workerParams) {
+class DailyReminderWorker(appContext: Context, workerParams: WorkerParameters) : Worker(appContext, workerParams) {
 
     override fun doWork(): Result {
         val prefs = PreferencesRepository(applicationContext)
@@ -38,15 +35,10 @@ class DailyReminderWorker(
     companion object {
         const val WORK_NAME = "daily_rewards_reminder"
 
-        fun shouldSendReminder(sendDailyReminder: Boolean, isCompletedToday: Boolean): Boolean {
-            return sendDailyReminder && !isCompletedToday
-        }
+        fun shouldSendReminder(sendDailyReminder: Boolean, isCompletedToday: Boolean): Boolean =
+            sendDailyReminder && !isCompletedToday
 
-        fun computeInitialDelayMillis(
-            hour: Int,
-            minute: Int,
-            now: Calendar = Calendar.getInstance()
-        ): Long {
+        fun computeInitialDelayMillis(hour: Int, minute: Int, now: Calendar = Calendar.getInstance()): Long {
             val target = (now.clone() as Calendar).apply {
                 set(Calendar.HOUR_OF_DAY, hour)
                 set(Calendar.MINUTE, minute)
@@ -60,4 +52,3 @@ class DailyReminderWorker(
         }
     }
 }
-

@@ -73,7 +73,8 @@ object NotificationHelper {
     ): Notification {
         ensureChannels(context)
 
-        val percent = precomputedPercent ?: if (total > 0) ((current.toDouble() / total.toDouble()) * 100).toInt() else 0
+        val percent =
+            precomputedPercent ?: if (total > 0) ((current.toDouble() / total.toDouble()) * 100).toInt() else 0
         val bodyText = if (remainingSeconds > 0) {
             "$current/$total completed ($percent%) • Next in ${remainingSeconds}s"
         } else {
@@ -183,11 +184,7 @@ object NotificationHelper {
         }
     }
 
-    private fun applyAndroid16LiveUpdateFeatures(
-        builder: Notification.Builder,
-        chipText: String,
-        percent: Int
-    ) {
+    private fun applyAndroid16LiveUpdateFeatures(builder: Notification.Builder, chipText: String, percent: Int) {
         try {
             builder.javaClass
                 .getMethod("setRequestPromotedOngoing", Boolean::class.javaPrimitiveType)

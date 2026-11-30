@@ -28,9 +28,7 @@ enum class AppThemeMode(val storageKey: String, val label: String) {
     AMOLED("amoled", "AMOLED");
 
     companion object {
-        fun fromStorageKey(key: String?): AppThemeMode {
-            return entries.firstOrNull { it.storageKey == key } ?: SYSTEM
-        }
+        fun fromStorageKey(key: String?): AppThemeMode = entries.firstOrNull { it.storageKey == key } ?: SYSTEM
     }
 }
 
@@ -136,10 +134,7 @@ val ExpressiveTypography = Typography(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MicrosoftRewardsTheme(
-    themeMode: AppThemeMode,
-    content: @Composable () -> Unit
-) {
+fun MicrosoftRewardsTheme(themeMode: AppThemeMode, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
     val useDark = when (themeMode) {

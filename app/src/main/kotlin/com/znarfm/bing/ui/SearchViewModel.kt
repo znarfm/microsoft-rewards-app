@@ -15,6 +15,8 @@ import com.znarfm.bing.ui.theme.AppThemeMode
 import com.znarfm.bing.utils.HapticsHelper
 import com.znarfm.bing.utils.InputValidators
 import com.znarfm.bing.utils.UpdateChecker
+import kotlin.math.roundToLong
+import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -29,14 +31,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.roundToLong
-import kotlin.random.Random
 
-class SearchViewModel(
-    application: Application,
-    val prefs: PreferencesRepository,
-    private val haptics: HapticsHelper
-) : AndroidViewModel(application) {
+class SearchViewModel(application: Application, val prefs: PreferencesRepository, private val haptics: HapticsHelper) :
+    AndroidViewModel(application) {
 
     // Default 1-arg constructor invoked via reflection by ViewModelProvider.AndroidViewModelFactory
     constructor(application: Application) : this(
@@ -72,26 +69,24 @@ class SearchViewModel(
         }
     }
 
-    private fun loadInitialState(): AppUiState {
-        return AppUiState(
-            isLoggedIn = prefs.isLoggedIn,
-            themeMode = prefs.themeMode,
-            amoledOverlay = prefs.amoledOverlay,
-            keepScreenOn = prefs.keepScreenOn,
-            dataSaver = prefs.dataSaver,
-            hapticFeedback = prefs.hapticFeedback,
-            sendDailyReminder = prefs.sendDailyReminder,
-            reminderHour = prefs.reminderHour,
-            reminderMinute = prefs.reminderMinute,
-            showLoginReminderPopup = prefs.showLoginReminderPopup,
-            searchCountText = prefs.searchCount,
-            searchDelayText = prefs.searchDelay,
-            currentStreak = prefs.completionStreak,
-            bestStreak = prefs.bestStreak,
-            isCompletedToday = prefs.isCompletedToday(),
-            autoCheckUpdates = prefs.autoCheckUpdates
-        )
-    }
+    private fun loadInitialState(): AppUiState = AppUiState(
+        isLoggedIn = prefs.isLoggedIn,
+        themeMode = prefs.themeMode,
+        amoledOverlay = prefs.amoledOverlay,
+        keepScreenOn = prefs.keepScreenOn,
+        dataSaver = prefs.dataSaver,
+        hapticFeedback = prefs.hapticFeedback,
+        sendDailyReminder = prefs.sendDailyReminder,
+        reminderHour = prefs.reminderHour,
+        reminderMinute = prefs.reminderMinute,
+        showLoginReminderPopup = prefs.showLoginReminderPopup,
+        searchCountText = prefs.searchCount,
+        searchDelayText = prefs.searchDelay,
+        currentStreak = prefs.completionStreak,
+        bestStreak = prefs.bestStreak,
+        isCompletedToday = prefs.isCompletedToday(),
+        autoCheckUpdates = prefs.autoCheckUpdates
+    )
 
     fun checkStreakStatus() {
         val lost = prefs.checkAndClearLostStreak()
@@ -600,8 +595,7 @@ class SearchViewModel(
             return (baseMs + jitterMs).coerceAtLeast(1000L)
         }
 
-        fun shouldWaitAfterSearch(index: Int, totalCount: Int): Boolean =
-            index in 0 until (totalCount - 1)
+        fun shouldWaitAfterSearch(index: Int, totalCount: Int): Boolean = index in 0 until (totalCount - 1)
 
         fun shouldShowProgressNotification(isInForeground: Boolean, isSearching: Boolean): Boolean =
             !isInForeground && isSearching
@@ -609,9 +603,8 @@ class SearchViewModel(
         fun buildSearchUrl(encodedQuery: String): String =
             "https://www.bing.com/search?q=$encodedQuery&qs=n&form=QBLH&sp=-1&pq="
 
-        fun sanitizeUserAgent(ua: String): String =
-            ua.replace("; wv", "")
-                .replace(Regex("""Version/\d+\.\d+\s*"""), "")
+        fun sanitizeUserAgent(ua: String): String = ua.replace("; wv", "")
+            .replace(Regex("""Version/\d+\.\d+\s*"""), "")
     }
 }
 

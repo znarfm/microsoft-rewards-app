@@ -5,11 +5,7 @@ import android.content.SharedPreferences
 import com.znarfm.bing.ui.theme.AppThemeMode
 import java.util.Calendar
 
-data class StreakUpdateResult(
-    val newStreak: Int,
-    val newBestStreak: Int,
-    val lastCompletedDate: String
-)
+data class StreakUpdateResult(val newStreak: Int, val newBestStreak: Int, val lastCompletedDate: String)
 
 class PreferencesRepository(context: Context) {
     private val prefs: SharedPreferences =
@@ -128,9 +124,7 @@ class PreferencesRepository(context: Context) {
         get() = getStringCompat(KEY_LAST_COMPLETED_DATE, null)
         set(value) = prefs.edit().putString(KEY_LAST_COMPLETED_DATE, value).apply()
 
-    fun isCompletedToday(now: Calendar = Calendar.getInstance()): Boolean {
-        return lastCompletedDate == todayString(now)
-    }
+    fun isCompletedToday(now: Calendar = Calendar.getInstance()): Boolean = lastCompletedDate == todayString(now)
 
     fun checkAndClearLostStreak(now: Calendar = Calendar.getInstance()): Int {
         val today = todayString(now)
@@ -196,17 +190,14 @@ class PreferencesRepository(context: Context) {
         const val DEFAULT_HAPTIC_FEEDBACK = true
         const val DEFAULT_AUTO_CHECK_UPDATES = true
 
-        fun formatDate(year: Int, monthOneBased: Int, day: Int): String {
-            return "%04d-%02d-%02d".format(year, monthOneBased, day)
-        }
+        fun formatDate(year: Int, monthOneBased: Int, day: Int): String =
+            "%04d-%02d-%02d".format(year, monthOneBased, day)
 
-        fun todayString(now: Calendar = Calendar.getInstance()): String {
-            return formatDate(
-                now.get(Calendar.YEAR),
-                now.get(Calendar.MONTH) + 1,
-                now.get(Calendar.DAY_OF_MONTH)
-            )
-        }
+        fun todayString(now: Calendar = Calendar.getInstance()): String = formatDate(
+            now.get(Calendar.YEAR),
+            now.get(Calendar.MONTH) + 1,
+            now.get(Calendar.DAY_OF_MONTH)
+        )
 
         fun yesterdayString(now: Calendar = Calendar.getInstance()): String {
             val cal = (now.clone() as Calendar).apply {

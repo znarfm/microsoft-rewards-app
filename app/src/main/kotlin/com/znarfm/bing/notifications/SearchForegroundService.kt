@@ -48,6 +48,7 @@ class SearchForegroundService : Service() {
                     manager?.notify(NotificationHelper.PROGRESS_NOTIFICATION_ID, notification)
                 }
             }
+
             ACTION_STOP -> {
                 releaseWakeLock()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

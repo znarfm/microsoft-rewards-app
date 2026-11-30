@@ -114,7 +114,10 @@ class RewardsUnitTest {
             assertTrue(!query.contains("  "))
         }
 
-        assertTrue("Expected at least 85 unique queries out of 100, got ${uniqueQueries.size}", uniqueQueries.size >= 85)
+        assertTrue(
+            "Expected at least 85 unique queries out of 100, got ${uniqueQueries.size}",
+            uniqueQueries.size >= 85
+        )
     }
 
     @Test
@@ -280,10 +283,12 @@ class RewardsUnitTest {
 
     @Test
     fun `sanitizeUserAgent strips wv token and Version prefix`() {
-        val webViewUa = "Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36; wv"
+        val webViewUa = "Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36; wv"
         val cleaned = SearchViewModel.sanitizeUserAgent(webViewUa)
         assertEquals(
-            "Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Mobile Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A) AppleWebKit/537.36 " +
+                "(KHTML, like Gecko) Chrome/120.0.6099.230 Mobile Safari/537.36",
             cleaned
         )
         assertTrue(!cleaned.contains("; wv"))
@@ -356,9 +361,15 @@ class RewardsUnitTest {
         assertEquals("v2.5.0", release!!.tagName)
         assertEquals("2.5.0", release.versionName)
         assertEquals("https://github.com/znarfm/microsoft-rewards-app/releases/tag/v2.5.0", release.htmlUrl)
-        assertEquals("## What's Changed\r\n- Bug fixes and improvements\r\n- Faster search delays", release.releaseNotes)
+        assertEquals(
+            "## What's Changed\r\n- Bug fixes and improvements\r\n- Faster search delays",
+            release.releaseNotes
+        )
         assertEquals("microsoft-rewards-automator-arm64-v8a.apk", release.assetName)
-        assertEquals("https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/microsoft-rewards-automator-arm64-v8a.apk", release.downloadUrl)
+        assertEquals(
+            "https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/microsoft-rewards-automator-arm64-v8a.apk",
+            release.downloadUrl
+        )
 
         assertNull(UpdateChecker.parseLatestReleaseJson(jsonPayload, "2.5.0", listOf("arm64-v8a")))
         assertNull(UpdateChecker.parseLatestReleaseJson(jsonPayload, "2.6.0", listOf("arm64-v8a")))
@@ -366,8 +377,16 @@ class RewardsUnitTest {
 
     @Test
     fun `UpdateChecker isTrustedHttpsUrl accepts only valid https GitHub URLs`() {
-        assertTrue(UpdateChecker.isTrustedHttpsUrl("https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/app.apk"))
-        assertTrue(UpdateChecker.isTrustedHttpsUrl("https://objects.githubusercontent.com/github-production-release-asset/app.apk"))
+        assertTrue(
+            UpdateChecker.isTrustedHttpsUrl(
+                "https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/app.apk"
+            )
+        )
+        assertTrue(
+            UpdateChecker.isTrustedHttpsUrl(
+                "https://objects.githubusercontent.com/github-production-release-asset/app.apk"
+            )
+        )
         assertFalse(UpdateChecker.isTrustedHttpsUrl("https://evil.com/app.apk"))
         assertFalse(UpdateChecker.isTrustedHttpsUrl("https://notgithub.com/app.apk"))
         assertFalse(UpdateChecker.isTrustedHttpsUrl("https://github.com.evil.com/app.apk"))
@@ -420,4 +439,3 @@ class RewardsUnitTest {
         assertTrue(SearchViewModel.shouldShowProgressNotification(isInForeground = false, isSearching = true))
     }
 }
-

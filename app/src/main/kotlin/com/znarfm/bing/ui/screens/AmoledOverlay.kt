@@ -44,17 +44,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 private const val HOLD_TO_WAKE_MS = 1500
 private const val DOUBLE_BACK_WINDOW_MS = 2000L
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun AmoledOverlay(
-    onDismiss: () -> Unit
-) {
+fun AmoledOverlay(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()

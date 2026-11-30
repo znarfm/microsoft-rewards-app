@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
                     NotificationHelper.cancelPromotedSearchProgress(context)
                     viewModel.cancelSearch()
                 }
+
                 NotificationHelper.DISMISS_PROGRESS_ACTION -> {
                     NotificationHelper.dismissedByUser = true
                 }

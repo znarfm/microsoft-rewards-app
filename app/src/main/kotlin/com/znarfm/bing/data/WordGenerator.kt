@@ -7,14 +7,16 @@ object WordGenerator {
     private val cities = listOf(
         "tokyo", "paris", "london", "kyoto", "rome", "berlin", "madrid", "toronto", "sydney", "chicago",
         "seattle", "boston", "vancouver", "oslo", "vienna", "dublin", "florence", "singapore", "seoul", "amsterdam",
-        "lisbon", "prague", "helsinki", "montreal", "copenhagen", "stockholm", "bangkok", "auckland", "melbourne", "edinburgh"
+        "lisbon", "prague", "helsinki", "montreal", "copenhagen", "stockholm", "bangkok", "auckland", "melbourne",
+        "edinburgh"
     )
 
     private val foods = listOf(
         "banana bread", "lasagna", "guacamole", "tomato soup", "apple pie", "pancakes", "hummus", "cheesecake",
         "fried rice", "oatmeal", "french toast", "lentil soup", "grilled cheese", "chocolate chip cookies", "smoothie",
         "tacos", "caesar salad", "pasta salad", "baked salmon", "waffles", "chili", "pizza dough", "mashed potatoes",
-        "ramen", "vegetable stir fry", "sourdough bread", "miso soup", "avocado toast", "blueberry muffin", "mushroom risotto"
+        "ramen", "vegetable stir fry", "sourdough bread", "miso soup", "avocado toast", "blueberry muffin",
+        "mushroom risotto"
     )
 
     private val healthyFoods = listOf(
@@ -97,34 +99,63 @@ object WordGenerator {
         if (wordCount <= 0) return ""
         return when (random.nextInt(30)) {
             0 -> "how to clean ${products.pick(random)}"
+
             1 -> "how to fix ${products.pick(random)}"
+
             2 -> "how to use ${products.pick(random)}"
+
             3 -> "how to reset ${products.pick(random)}"
+
             4 -> "how to make ${foods.pick(random)}"
+
             5 -> "how to cook ${foods.pick(random)}"
+
             6 -> "how to learn ${hobbies.pick(random)}"
+
             7 -> "how to start ${hobbies.pick(random)}"
+
             8 -> "how to draw ${animals.pick(random)}"
+
             9 -> "best ${products.pick(random)} ${Calendar.getInstance().get(Calendar.YEAR)}"
+
             10 -> "best ${products.pick(random)} for beginners"
+
             11 -> "${places.pick(random)} near me"
+
             12 -> "best ${places.pick(random)} near me"
+
             13 -> "${places.pick(random)} open now"
+
             14 -> "${foods.pick(random)} recipe"
+
             15 -> "easy ${foods.pick(random)} recipe"
+
             16 -> "is ${healthyFoods.pick(random)} healthy"
+
             17 -> "calories in ${foods.pick(random)}"
+
             18 -> "what is ${concepts.pick(random)}"
+
             19 -> "how does ${concepts.pick(random)} work"
+
             20 -> "${concepts.pick(random)} facts"
+
             21 -> "${concepts.pick(random)} explained"
+
             22 -> "${cities.pick(random)} weather"
+
             23 -> "things to do in ${cities.pick(random)}"
+
             24 -> "${animals.pick(random)} facts"
+
             25 -> "why do ${animals.pick(random)} ${animalVerbs.pick(random)}"
+
             26 -> "beginner guide to ${hobbies.pick(random)}"
+
             27 -> "${sports.pick(random)} schedule"
+
             28 -> comparisons.pick(random)
+
             else -> {
                 val p1 = products.pick(random)
                 var p2 = products.pick(random)
