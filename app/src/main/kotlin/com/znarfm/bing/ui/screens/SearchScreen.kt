@@ -543,11 +543,7 @@ private fun SearchTabContent(
 }
 
 @Composable
-private fun WebViewCard(
-    persistentWebView: WebView,
-    backProgress: Float,
-    modifier: Modifier = Modifier
-) {
+private fun WebViewCard(persistentWebView: WebView, backProgress: Float, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.graphicsLayer {
             if (backProgress > 0f) {
@@ -573,11 +569,7 @@ private fun WebViewCard(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SearchControlsCard(
-    uiState: AppUiState,
-    viewModel: SearchViewModel,
-    modifier: Modifier = Modifier
-) {
+private fun SearchControlsCard(uiState: AppUiState, viewModel: SearchViewModel, modifier: Modifier = Modifier) {
     val isSearching = uiState.searchState is SearchState.InProgress
 
     Card(

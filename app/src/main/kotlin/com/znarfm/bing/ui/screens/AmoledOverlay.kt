@@ -94,7 +94,8 @@ fun AmoledOverlay(onDismiss: () -> Unit) {
             .fillMaxSize()
             .background(Color.Black)
             .semantics {
-                contentDescription = "AMOLED screen-off overlay. Hold screen for 1.5 seconds or press Back twice to wake."
+                contentDescription =
+                    "AMOLED screen-off overlay. Hold screen for 1.5 seconds or press Back twice to wake."
             }
             .pointerInput(Unit) {
                 awaitEachGesture {
