@@ -8,9 +8,9 @@ Automate your daily Bing searches to collect Microsoft Rewards points.
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203%20Expressive-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
-[![Platform](https://img.shields.io/badge/Platform-Android%20(API%2024--36)-3DDC84?style=flat-square&logo=android&logoColor=white)](#)
+[![Platform](<https://img.shields.io/badge/Platform-Android%20(API%2024--36)-3DDC84?style=flat-square&logo=android&logoColor=white>)](#)
 
-[Features](#features) • [Upgrade Compatibility](#upgrade-compatibility) • [Build](#build) • [Project Structure](#project-structure)
+[Features](#features) • [Upgrade Compatibility](#upgrade-compatibility) • [Development](#development)
 
 </div>
 
@@ -35,44 +35,24 @@ A pure Native Android app built with **Kotlin** and **Jetpack Compose (Material 
 ## Upgrade Compatibility
 
 Upgrading in-place from the previous Flutter release (`v2.0.0` and earlier) works seamlessly without uninstalling:
+
 - **Package ID & Signing Key**: Uses `applicationId = "com.znarfm.bing"` (namespace `com.znarfm.bing`) and the release `upload-keystore.jks` (`alias = "upload"`) certificate.
 - **Preserved Settings & Streaks**: `PreferencesRepository` reads and writes `FlutterSharedPreferences` with `flutter.*` keys and `Long`-encoded integers, preserving existing login state, streaks, theme, and reminder settings automatically.
 
-## Build
+## Development
+
+Use [mise.toml](mise.toml) with `mise install` to install Java, Gradle, and ktlint, or install them yourself. For ktlint:
 
 ```bash
+mise run lint       # ktlint
+mise run format     # ktlint format
+```
+
+```bash
+./gradlew installDebug          # Install debug build alongside release
 ./gradlew testDebugUnitTest     # Run JUnit unit tests
 ./gradlew assembleRelease       # Build Universal + ABI-split Release APKs
 ./gradlew bundleRelease         # Build Release App Bundle (AAB)
 ```
 
-## Project Structure
-
-```
-app/src/main/kotlin/com/znarfm/bing/
-├── MainActivity.kt                  # Edge-to-edge Compose host, shortcuts, system bars, notification receiver
-├── data/
-│   ├── PreferencesRepository.kt     # FlutterSharedPreferences-compatible storage + streak calculation
-│   └── WordGenerator.kt             # Template-based natural search queries (distinct per run)
-├── notifications/
-│   ├── DailyReminderWorker.kt       # WorkManager daily reminder worker
-│   ├── NotificationHelper.kt        # Android 16 Live Updates (ProgressStyle + chip) & reminder scheduling
-│   └── SearchForegroundService.kt   # DataSync foreground service & partial wakelock during active search runs
-├── ui/
-│   ├── AppUiState.kt                # SearchState, AppUiState, and PageLoadResult models
-│   ├── SearchViewModel.kt           # StateFlow state, search coroutine loop, validation, haptics
-│   ├── components/
-│   │   ├── AppDialogs.kt            # Login reminder, update prompt, time picker & exit confirm dialogs
-│   │   └── ExpressiveComponents.kt  # ExpressiveSwitch & ExpressiveWavyProgress (LinearWavyProgressIndicator)
-│   ├── screens/
-│   │   ├── AmoledOverlay.kt         # Pure-black hold-to-wake (1.5s) & double-back overlay
-│   │   ├── ConfigScreen.kt          # Theme selector, AMOLED toggle, streaks, data saver, reminders, update check
-│   │   ├── LoginScreen.kt           # Microsoft account sign-in flow & skip dialog
-│   │   └── SearchScreen.kt          # Search controls, progress card, persistent Bing WebView
-│   └── theme/
-│       └── Theme.kt                 # Material 3 Expressive dynamic color + pure-black AMOLED theme
-└── utils/
-    ├── HapticsHelper.kt             # Completion and interaction haptics
-    ├── InputValidators.kt           # Validation for search count and delay inputs
-    └── UpdateChecker.kt             # GitHub Releases update check, ABI-aware download & FileProvider installer
-```
+See [WORKFLOW.md](WORKFLOW.md) for local development and release workflows.
