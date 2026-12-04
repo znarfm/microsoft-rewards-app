@@ -73,6 +73,8 @@ class SearchViewModel(application: Application, val prefs: PreferencesRepository
         isLoggedIn = prefs.isLoggedIn,
         themeMode = prefs.themeMode,
         amoledOverlay = prefs.amoledOverlay,
+        dimScreenDuringSearch = prefs.dimScreenDuringSearch,
+        proximityScreenOff = prefs.proximityScreenOff,
         keepScreenOn = prefs.keepScreenOn,
         dataSaver = prefs.dataSaver,
         hapticFeedback = prefs.hapticFeedback,
@@ -141,6 +143,16 @@ class SearchViewModel(application: Application, val prefs: PreferencesRepository
 
     fun dismissAmoledOverlay() {
         _uiState.update { it.copy(overlayDismissed = true) }
+    }
+
+    fun setDimScreenDuringSearch(enabled: Boolean) {
+        prefs.dimScreenDuringSearch = enabled
+        _uiState.update { it.copy(dimScreenDuringSearch = enabled) }
+    }
+
+    fun setProximityScreenOff(enabled: Boolean) {
+        prefs.proximityScreenOff = enabled
+        _uiState.update { it.copy(proximityScreenOff = enabled) }
     }
 
     fun setKeepScreenOn(enabled: Boolean) {
@@ -605,6 +617,11 @@ class SearchViewModel(application: Application, val prefs: PreferencesRepository
 
         fun sanitizeUserAgent(ua: String): String = ua.replace("; wv", "")
             .replace(Regex("""Version/\d+\.\d+\s*"""), "")
+
+        fun computeWindowBrightness(isSearching: Boolean, dimScreen: Boolean): Float =
+            if (isSearching && dimScreen) 0.01f else -1f
+
+        fun shouldReleaseProximityOnStop(isInteractive: Boolean): Boolean = isInteractive
     }
 }
 
