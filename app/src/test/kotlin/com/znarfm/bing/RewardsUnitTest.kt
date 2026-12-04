@@ -23,10 +23,14 @@ class RewardsUnitTest {
         assertEquals("flutter.search_delay", PreferencesRepository.KEY_SEARCH_DELAY)
         assertEquals("flutter.theme_mode", PreferencesRepository.KEY_THEME_MODE)
         assertEquals("flutter.amoled_screen_off", PreferencesRepository.KEY_AMOLED_SCREEN_OFF)
+        assertEquals("flutter.dim_screen_during_search", PreferencesRepository.KEY_DIM_SCREEN_DURING_SEARCH)
+        assertEquals("flutter.proximity_screen_off", PreferencesRepository.KEY_PROXIMITY_SCREEN_OFF)
         assertEquals("flutter.completion_streak", PreferencesRepository.KEY_COMPLETION_STREAK)
         assertEquals("flutter.best_streak", PreferencesRepository.KEY_BEST_STREAK)
         assertEquals("flutter.auto_check_updates", PreferencesRepository.KEY_AUTO_CHECK_UPDATES)
         assertTrue(PreferencesRepository.DEFAULT_AUTO_CHECK_UPDATES)
+        assertFalse(PreferencesRepository.DEFAULT_DIM_SCREEN_DURING_SEARCH)
+        assertFalse(PreferencesRepository.DEFAULT_PROXIMITY_SCREEN_OFF)
     }
 
     @Test
@@ -437,5 +441,19 @@ class RewardsUnitTest {
         assertFalse(SearchViewModel.shouldShowProgressNotification(isInForeground = true, isSearching = false))
         assertFalse(SearchViewModel.shouldShowProgressNotification(isInForeground = false, isSearching = false))
         assertTrue(SearchViewModel.shouldShowProgressNotification(isInForeground = false, isSearching = true))
+    }
+
+    @Test
+    fun `computeWindowBrightness dims only when searching and enabled`() {
+        assertEquals(0.01f, SearchViewModel.computeWindowBrightness(isSearching = true, dimScreen = true), 0.0001f)
+        assertEquals(-1f, SearchViewModel.computeWindowBrightness(isSearching = false, dimScreen = true), 0.0001f)
+        assertEquals(-1f, SearchViewModel.computeWindowBrightness(isSearching = true, dimScreen = false), 0.0001f)
+        assertEquals(-1f, SearchViewModel.computeWindowBrightness(isSearching = false, dimScreen = false), 0.0001f)
+    }
+
+    @Test
+    fun `shouldReleaseProximityOnStop releases only when screen stays interactive`() {
+        assertTrue(SearchViewModel.shouldReleaseProximityOnStop(isInteractive = true))
+        assertFalse(SearchViewModel.shouldReleaseProximityOnStop(isInteractive = false))
     }
 }

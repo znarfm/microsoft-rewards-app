@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
@@ -48,6 +49,7 @@ import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
+import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Update
@@ -205,7 +207,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
             Spacer(modifier = Modifier.height(12.dp))
 
             val isAmoled = uiState.themeMode == AppThemeMode.AMOLED
-            val displaySwitchCount = if (isAmoled) 2 else 1
+            val displaySwitchCount = if (isAmoled) 4 else 3
 
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 AnimatedVisibility(
@@ -228,7 +230,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         checked = uiState.amoledOverlay,
                         onCheckedChange = { viewModel.setAmoledOverlay(it) },
                         index = 0,
-                        count = 2
+                        count = displaySwitchCount
                     )
                 }
 
@@ -239,6 +241,26 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                     checked = uiState.keepScreenOn,
                     onCheckedChange = { viewModel.setKeepScreenOn(it) },
                     index = if (isAmoled) 1 else 0,
+                    count = displaySwitchCount
+                )
+
+                ConfigSwitchRow(
+                    icon = Icons.Rounded.BrightnessLow,
+                    title = "Dim screen during search",
+                    subtitle = "Lower backlight to minimum while automating",
+                    checked = uiState.dimScreenDuringSearch,
+                    onCheckedChange = { viewModel.setDimScreenDuringSearch(it) },
+                    index = if (isAmoled) 2 else 1,
+                    count = displaySwitchCount
+                )
+
+                ConfigSwitchRow(
+                    icon = Icons.Rounded.Sensors,
+                    title = "Proximity screen off",
+                    subtitle = "Turn display off when face-down or in pocket during search",
+                    checked = uiState.proximityScreenOff,
+                    onCheckedChange = { viewModel.setProximityScreenOff(it) },
+                    index = if (isAmoled) 3 else 2,
                     count = displaySwitchCount
                 )
             }

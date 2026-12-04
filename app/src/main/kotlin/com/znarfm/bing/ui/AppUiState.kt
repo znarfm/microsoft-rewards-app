@@ -21,6 +21,8 @@ data class AppUiState(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val amoledOverlay: Boolean = false,
     val overlayDismissed: Boolean = false,
+    val dimScreenDuringSearch: Boolean = false,
+    val proximityScreenOff: Boolean = false,
     val keepScreenOn: Boolean = true,
     val dataSaver: Boolean = true,
     val hapticFeedback: Boolean = true,

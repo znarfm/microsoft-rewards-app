@@ -29,7 +29,7 @@ A pure Native Android app built with **Kotlin** and **Jetpack Compose (Material 
 - **Material You dynamic color** - dynamic wallpaper palette on Android 12+ (`API 31+`) with Microsoft Blue (`#0061B0`) seed fallback
 - **Pure-black AMOLED theme & simulated screen off** - `AMOLED` mode blacks out all surfaces (`#000000`) and optionally covers the display in sticky immersive black during active searches (1.5s hold-to-wake ring or double-back to wake)
 - **Daily streak tracking & haptics** - tracks current and best daily completion streaks with celebratory completion haptics
-- **Data Saver & Keep Screen On** - blocks WebView network images/media for lighter searches and keeps screen awake during active runs
+- **Data Saver, Dim Screen & Proximity Screen Off** - blocks WebView network images/media for lighter searches, optionally keeps screen awake, dims backlight to minimum, or turns display off via proximity sensor when face-down/in pocket during active runs
 - **Daily reminders** - `WorkManager` smart daily notifications that skip when searches are already completed today
 
 ## Upgrade Compatibility

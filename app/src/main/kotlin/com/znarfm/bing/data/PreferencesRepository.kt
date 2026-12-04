@@ -100,6 +100,14 @@ class PreferencesRepository(context: Context) {
         get() = getBooleanCompat(KEY_AMOLED_SCREEN_OFF, DEFAULT_AMOLED_SCREEN_OFF)
         set(value) = prefs.edit().putBoolean(KEY_AMOLED_SCREEN_OFF, value).apply()
 
+    var dimScreenDuringSearch: Boolean
+        get() = getBooleanCompat(KEY_DIM_SCREEN_DURING_SEARCH, DEFAULT_DIM_SCREEN_DURING_SEARCH)
+        set(value) = prefs.edit().putBoolean(KEY_DIM_SCREEN_DURING_SEARCH, value).apply()
+
+    var proximityScreenOff: Boolean
+        get() = getBooleanCompat(KEY_PROXIMITY_SCREEN_OFF, DEFAULT_PROXIMITY_SCREEN_OFF)
+        set(value) = prefs.edit().putBoolean(KEY_PROXIMITY_SCREEN_OFF, value).apply()
+
     var dataSaver: Boolean
         get() = getBooleanCompat(KEY_DATA_SAVER, DEFAULT_DATA_SAVER)
         set(value) = prefs.edit().putBoolean(KEY_DATA_SAVER, value).apply()
@@ -171,6 +179,8 @@ class PreferencesRepository(context: Context) {
         const val KEY_LAST_OPENED_DATE = "flutter.last_opened_date"
         const val KEY_THEME_MODE = "flutter.theme_mode"
         const val KEY_AMOLED_SCREEN_OFF = "flutter.amoled_screen_off"
+        const val KEY_DIM_SCREEN_DURING_SEARCH = "flutter.dim_screen_during_search"
+        const val KEY_PROXIMITY_SCREEN_OFF = "flutter.proximity_screen_off"
         const val KEY_DATA_SAVER = "flutter.data_saver"
         const val KEY_COMPLETION_STREAK = "flutter.completion_streak"
         const val KEY_BEST_STREAK = "flutter.best_streak"
@@ -186,6 +196,8 @@ class PreferencesRepository(context: Context) {
         const val DEFAULT_REMINDER_HOUR = 19
         const val DEFAULT_REMINDER_MINUTE = 0
         const val DEFAULT_AMOLED_SCREEN_OFF = false
+        const val DEFAULT_DIM_SCREEN_DURING_SEARCH = false
+        const val DEFAULT_PROXIMITY_SCREEN_OFF = false
         const val DEFAULT_DATA_SAVER = true
         const val DEFAULT_HAPTIC_FEEDBACK = true
         const val DEFAULT_AUTO_CHECK_UPDATES = true
