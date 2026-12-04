@@ -9,6 +9,24 @@ kotlin {
     }
 }
 
+val gitCommitCount: Int = providers.exec {
+    commandLine("git", "rev-list", "--count", "HEAD")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim().toIntOrNull() ?: 44 }.getOrElse(44).coerceAtLeast(44)
+
+val gitLatestTag: String? = providers.exec {
+    commandLine("git", "describe", "--tags", "--abbrev=0")
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim().removePrefix("v").ifEmpty { null } }.orNull
+
+val resolvedVersionCode: Int = (project.findProperty("versionCode") as? String)?.toIntOrNull()
+    ?: gitCommitCount
+
+val resolvedVersionName: String = (project.findProperty("versionName") as? String)
+    ?.takeIf { it.isNotBlank() }
+    ?: gitLatestTag?.let { "$it-dev" }
+    ?: "2.5.10-dev"
+
 android {
     namespace = "com.znarfm.bing"
     compileSdk {
@@ -19,8 +37,8 @@ android {
         applicationId = "com.znarfm.bing"
         minSdk = 24
         targetSdk = 36
-        versionCode = 43
-        versionName = "2.5.10-beta.1"
+        versionCode = resolvedVersionCode
+        versionName = resolvedVersionName
     }
 
     compileOptions {
@@ -49,6 +67,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
