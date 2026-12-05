@@ -130,6 +130,12 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
             settings.mediaPlaybackRequiresUserGesture = true
             settings.blockNetworkImage = uiState.dataSaver
             webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                    super.onPageStarted(view, url, favicon)
+                    mainFrameFailed = false
+                    mainFrameErrorDesc = null
+                }
+
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     canGoBackInWebView = view?.canGoBack() == true

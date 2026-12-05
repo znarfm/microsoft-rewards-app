@@ -126,11 +126,8 @@ class SearchForegroundService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, SearchForegroundService::class.java).apply {
-                action = ACTION_STOP
-            }
             try {
-                context.startService(intent)
+                context.stopService(Intent(context, SearchForegroundService::class.java))
             } catch (_: Throwable) {
             }
         }

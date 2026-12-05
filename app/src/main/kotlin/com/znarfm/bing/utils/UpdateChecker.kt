@@ -46,6 +46,16 @@ object UpdateChecker {
         }
     }
 
+    fun resolveRedirectUrl(baseUrl: String, location: String): String? {
+        val trimmed = location.trim()
+        if (trimmed.isEmpty()) return null
+        return try {
+            URL(URL(baseUrl), trimmed).toString()
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     fun isNewerVersion(currentVersion: String, latestTagOrVersion: String): Boolean {
         val currParts = parseVersionParts(currentVersion)
         val latestParts = parseVersionParts(latestTagOrVersion)
@@ -353,8 +363,9 @@ object UpdateChecker {
                     if (code in 300..399) {
                         val location = connection.getHeaderField("Location")
                         connection.disconnect()
-                        if (location != null && redirects < maxRedirects) {
-                            currentUrl = location
+                        val resolvedUrl = location?.let { resolveRedirectUrl(currentUrl, it) }
+                        if (resolvedUrl != null && redirects < maxRedirects) {
+                            currentUrl = resolvedUrl
                             redirects++
                             continue
                         } else {
@@ -370,7 +381,7 @@ object UpdateChecker {
                 }
 
                 try {
-                    val contentLength = connection.contentLength.toLong()
+                    val contentLength = connection.contentLengthLong
                     val inputStream: InputStream = connection.inputStream
                     val outputStream = FileOutputStream(apkFile)
 

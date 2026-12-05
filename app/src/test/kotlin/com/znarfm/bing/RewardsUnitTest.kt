@@ -456,4 +456,23 @@ class RewardsUnitTest {
         assertTrue(SearchViewModel.shouldReleaseProximityOnStop(isInteractive = true))
         assertFalse(SearchViewModel.shouldReleaseProximityOnStop(isInteractive = false))
     }
+
+    @Test
+    fun `UpdateChecker resolveRedirectUrl resolves relative and absolute locations`() {
+        val base = "https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/app.apk"
+        assertEquals(
+            "https://github.com/other/path/app.apk",
+            UpdateChecker.resolveRedirectUrl(base, "/other/path/app.apk")
+        )
+        assertEquals(
+            "https://objects.githubusercontent.com/asset.apk",
+            UpdateChecker.resolveRedirectUrl(base, "//objects.githubusercontent.com/asset.apk")
+        )
+        assertEquals(
+            "https://objects.githubusercontent.com/asset.apk",
+            UpdateChecker.resolveRedirectUrl(base, "https://objects.githubusercontent.com/asset.apk")
+        )
+        assertNull(UpdateChecker.resolveRedirectUrl(base, ""))
+        assertNull(UpdateChecker.resolveRedirectUrl("not-a-url", "/path"))
+    }
 }
