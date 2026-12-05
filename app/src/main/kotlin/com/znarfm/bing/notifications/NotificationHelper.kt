@@ -161,9 +161,6 @@ object NotificationHelper {
         remainingSeconds: Int,
         precomputedPercent: Int? = null
     ) {
-        if (current <= 1 && remainingSeconds == 0) {
-            dismissedByUser = false
-        }
         if (dismissedByUser) return
 
         try {
