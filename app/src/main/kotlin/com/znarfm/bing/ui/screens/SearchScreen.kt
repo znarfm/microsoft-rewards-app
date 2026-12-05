@@ -127,6 +127,8 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
             settings.userAgentString = SearchViewModel.sanitizeUserAgent(settings.userAgentString)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
             settings.mediaPlaybackRequiresUserGesture = true
             settings.blockNetworkImage = uiState.dataSaver
             webViewClient = object : WebViewClient() {
