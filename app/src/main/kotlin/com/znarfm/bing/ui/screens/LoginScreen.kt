@@ -1,7 +1,6 @@
 package com.znarfm.bing.ui.screens
 
 import android.annotation.SuppressLint
-import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -56,8 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.znarfm.bing.ui.SearchViewModel
 import com.znarfm.bing.ui.components.ExpressiveWavyProgress
+import com.znarfm.bing.utils.configureRewardsWebView
 
 private const val MICROSOFT_LOGIN_URL =
     "https://login.live.com/login.srf?wa=wsignin1.0&wp=MBI_SSL&wreply=https%3A%2F%2Fwww.bing.com%2F"
@@ -297,17 +296,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                         modifier = Modifier.fillMaxSize(),
                         factory = { ctx ->
                             WebView(ctx).apply {
-                                layoutParams = ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT
-                                )
-                                CookieManager.getInstance().setAcceptCookie(true)
-                                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                                settings.userAgentString = SearchViewModel.sanitizeUserAgent(settings.userAgentString)
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.allowFileAccess = false
-                                settings.allowContentAccess = false
+                                configureRewardsWebView()
                                 webViewClient = object : WebViewClient() {
                                     override fun onPageFinished(view: WebView?, url: String?) {
                                         super.onPageFinished(view, url)

@@ -475,4 +475,19 @@ class RewardsUnitTest {
         assertNull(UpdateChecker.resolveRedirectUrl(base, ""))
         assertNull(UpdateChecker.resolveRedirectUrl("not-a-url", "/path"))
     }
+
+    @Test
+    fun `UpdateChecker parseLatestReleaseJson returns null on deeply nested JSON without StackOverflowError`() {
+        val depth = 5000
+        val deepArray = "[".repeat(depth) + "]".repeat(depth)
+        val payload = """{"extra":$deepArray,"tag_name":"v2.5.0","assets":[{"name":"app.apk","browser_download_url":"https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/app.apk"}]}"""
+
+        assertNull(
+            UpdateChecker.parseLatestReleaseJson(
+                jsonStr = payload,
+                currentVersion = "2.4.0",
+                supportedAbis = listOf("arm64-v8a")
+            )
+        )
+    }
 }

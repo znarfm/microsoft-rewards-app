@@ -22,6 +22,7 @@ object UpdateChecker {
     private const val USER_AGENT = "com.znarfm.bing"
     private const val TIMEOUT_MS = 10_000
     private const val BUFFER_SIZE = 8192
+    private const val MAX_JSON_DEPTH = 64
 
     data class ReleaseInfo(
         val tagName: String,
@@ -130,22 +131,30 @@ object UpdateChecker {
 
     private class JsonParser(private val input: String) {
         private var pos = 0
+        private var depthExceeded = false
 
-        fun parseValue(): Any? {
+        fun parseValue(): Any? = parseValue(0)
+
+        private fun parseValue(depth: Int): Any? {
+            if (depthExceeded || depth > MAX_JSON_DEPTH) {
+                depthExceeded = true
+                return null
+            }
             skipWhitespace()
             if (pos >= input.length) return null
-            return when (input[pos]) {
-                '{' -> parseObject()
-                '[' -> parseArray()
+            val result = when (input[pos]) {
+                '{' -> parseObject(depth)
+                '[' -> parseArray(depth)
                 '"' -> parseString()
                 't', 'f' -> parseBoolean()
                 'n' -> parseNull()
                 '-', in '0'..'9' -> parseNumber()
                 else -> null
             }
+            return if (depthExceeded) null else result
         }
 
-        private fun parseObject(): Map<String, Any?>? {
+        private fun parseObject(depth: Int): Map<String, Any?>? {
             if (input[pos] != '{') return null
             pos++
             val map = LinkedHashMap<String, Any?>()
@@ -161,7 +170,8 @@ object UpdateChecker {
                 skipWhitespace()
                 if (pos >= input.length || input[pos] != ':') return null
                 pos++
-                val value = parseValue()
+                val value = parseValue(depth + 1)
+                if (depthExceeded) return null
                 map[key] = value
                 skipWhitespace()
                 if (pos >= input.length) return null
@@ -179,7 +189,7 @@ object UpdateChecker {
             return null
         }
 
-        private fun parseArray(): List<Any?>? {
+        private fun parseArray(depth: Int): List<Any?>? {
             if (input[pos] != '[') return null
             pos++
             val list = ArrayList<Any?>()
@@ -189,7 +199,8 @@ object UpdateChecker {
                 return list
             }
             while (pos < input.length) {
-                list.add(parseValue())
+                list.add(parseValue(depth + 1))
+                if (depthExceeded) return null
                 skipWhitespace()
                 if (pos >= input.length) return null
                 when (input[pos]) {
