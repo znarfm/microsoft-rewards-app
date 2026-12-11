@@ -21,20 +21,28 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.znarfm.bing.notifications.NotificationHelper
+import com.znarfm.bing.ui.AppUiState
 import com.znarfm.bing.ui.SearchState
 import com.znarfm.bing.ui.SearchViewModel
 import com.znarfm.bing.ui.screens.LoginScreen
 import com.znarfm.bing.ui.screens.SearchScreen
 import com.znarfm.bing.ui.theme.AppThemeMode
 import com.znarfm.bing.ui.theme.MicrosoftRewardsTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val viewModel: SearchViewModel by viewModels()
     private var receiverRegistered = false
     private var pendingStartShortcut = false
     private var proximityWakeLock: PowerManager.WakeLock? = null
+    private var lastKeepScreenOn: Boolean? = null
+    private var lastDimScreen: Boolean? = null
+    private var lastProximityActive: Boolean? = null
+    private var lastAmoledOverlay: Boolean? = null
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -66,49 +74,16 @@ class MainActivity : ComponentActivity() {
             pendingStartShortcut = true
         }
 
+        // Observe state across CREATED..RESUMED so screen-on flags, brightness, and
+        // proximity wakelock are still cleaned up when a search ends while stopped/screen-off.
+        lifecycleScope.launch {
+            viewModel.uiState.collect { uiState ->
+                applyWindowAndWakeLockState(uiState)
+            }
+        }
+
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-            val isSearching = uiState.searchState is SearchState.InProgress
-            val keepScreenOnActive = isSearching && uiState.keepScreenOn
-            val dimScreenActive = isSearching && uiState.dimScreenDuringSearch
-            val proximityActive = isSearching && uiState.proximityScreenOff
-            val amoledOverlayActive = isSearching &&
-                uiState.themeMode == AppThemeMode.AMOLED &&
-                uiState.amoledOverlay &&
-                !uiState.overlayDismissed
-
-            LaunchedEffect(keepScreenOnActive) {
-                if (keepScreenOnActive) {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                }
-            }
-
-            LaunchedEffect(dimScreenActive) {
-                val lp = window.attributes
-                lp.screenBrightness = SearchViewModel.computeWindowBrightness(
-                    isSearching = isSearching,
-                    dimScreen = uiState.dimScreenDuringSearch
-                )
-                window.attributes = lp
-            }
-
-            LaunchedEffect(proximityActive) {
-                updateProximityWakeLock(proximityActive)
-            }
-
-            LaunchedEffect(amoledOverlayActive) {
-                val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-                insetsController.systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                if (amoledOverlayActive) {
-                    insetsController.hide(WindowInsetsCompat.Type.systemBars())
-                } else {
-                    insetsController.show(WindowInsetsCompat.Type.systemBars())
-                }
-            }
 
             LaunchedEffect(uiState.isLoggedIn, pendingStartShortcut) {
                 if (pendingStartShortcut && uiState.isLoggedIn) {
@@ -175,6 +150,57 @@ class MainActivity : ComponentActivity() {
             receiverRegistered = false
         }
         super.onDestroy()
+    }
+
+    private fun applyWindowAndWakeLockState(uiState: AppUiState) {
+        val isSearching = uiState.searchState is SearchState.InProgress
+        val keepScreenOnActive = isSearching && uiState.keepScreenOn
+        val dimScreenActive = isSearching && uiState.dimScreenDuringSearch
+        val proximityActive = isSearching && uiState.proximityScreenOff
+        val amoledOverlayActive = isSearching &&
+            uiState.themeMode == AppThemeMode.AMOLED &&
+            uiState.amoledOverlay &&
+            !uiState.overlayDismissed
+
+        if (keepScreenOnActive != lastKeepScreenOn) {
+            lastKeepScreenOn = keepScreenOnActive
+            if (keepScreenOnActive) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } else {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+
+        if (dimScreenActive != lastDimScreen) {
+            lastDimScreen = dimScreenActive
+            val lp = window.attributes
+            lp.screenBrightness = SearchViewModel.computeWindowBrightness(
+                isSearching = isSearching,
+                dimScreen = uiState.dimScreenDuringSearch
+            )
+            window.attributes = lp
+        }
+
+        if (proximityActive != lastProximityActive) {
+            lastProximityActive = proximityActive
+            if (!proximityActive) {
+                updateProximityWakeLock(false)
+            } else if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                updateProximityWakeLock(true)
+            }
+        }
+
+        if (amoledOverlayActive != lastAmoledOverlay) {
+            lastAmoledOverlay = amoledOverlayActive
+            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+            insetsController.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (amoledOverlayActive) {
+                insetsController.hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                insetsController.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
     }
 
     private fun updateProximityWakeLock(enable: Boolean, waitForNoProximity: Boolean = true) {

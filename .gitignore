@@ -41,3 +41,8 @@ ehthumbs.db
 Thumbs.db
 *~
 *.swp
+
+# Agent / Claude local config
+.agents/
+.claude/
+
