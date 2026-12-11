@@ -45,4 +45,4 @@ Thumbs.db
 # Agent / Claude local config
 .agents/
 .claude/
-
+agent/skills/
