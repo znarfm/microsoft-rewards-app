@@ -1,11 +1,11 @@
 package com.znarfm.bing
 
-import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -13,11 +13,9 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -32,6 +30,8 @@ import com.znarfm.bing.ui.screens.LoginScreen
 import com.znarfm.bing.ui.screens.SearchScreen
 import com.znarfm.bing.ui.theme.AppThemeMode
 import com.znarfm.bing.ui.theme.MicrosoftRewardsTheme
+import com.znarfm.bing.ui.theme.isDarkTheme
+import com.znarfm.bing.ui.theme.resolveWindowBackgroundArgb
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -43,10 +43,8 @@ class MainActivity : ComponentActivity() {
     private var lastDimScreen: Boolean? = null
     private var lastProximityActive: Boolean? = null
     private var lastAmoledOverlay: Boolean? = null
-
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { _ -> }
+    private var lastChromeThemeMode: AppThemeMode? = null
+    private var lastChromeSystemDark: Boolean? = null
 
     private val notificationActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent?) {
@@ -66,9 +64,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        applyThemeChrome(viewModel.uiState.value.themeMode)
         NotificationHelper.ensureChannels(this)
         registerNotificationReceiver()
-        requestNotificationPermissionIfNeeded()
 
         if (isStartSearchShortcut(intent)) {
             pendingStartShortcut = true
@@ -128,6 +126,11 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyThemeChrome(viewModel.uiState.value.themeMode)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -152,7 +155,22 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    private fun applyThemeChrome(themeMode: AppThemeMode) {
+        val systemDark =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        if (themeMode == lastChromeThemeMode && systemDark == lastChromeSystemDark) return
+        lastChromeThemeMode = themeMode
+        lastChromeSystemDark = systemDark
+
+        window.setBackgroundDrawable(ColorDrawable(resolveWindowBackgroundArgb(themeMode, systemDark)))
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        val useDark = isDarkTheme(themeMode, systemDark)
+        insetsController.isAppearanceLightStatusBars = !useDark
+        insetsController.isAppearanceLightNavigationBars = !useDark
+    }
+
     private fun applyWindowAndWakeLockState(uiState: AppUiState) {
+        applyThemeChrome(uiState.themeMode)
         val isSearching = uiState.searchState is SearchState.InProgress
         val keepScreenOnActive = isSearching && uiState.keepScreenOn
         val dimScreenActive = isSearching && uiState.dimScreenDuringSearch
@@ -253,18 +271,6 @@ class MainActivity : ComponentActivity() {
             registerReceiver(notificationActionReceiver, filter)
         }
         receiverRegistered = true
-    }
-
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
     }
 
     private fun isStartSearchShortcut(intent: Intent?): Boolean {

@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -91,6 +90,7 @@ import com.znarfm.bing.ui.SearchViewModel
 import com.znarfm.bing.ui.components.ExitConfirmDialog
 import com.znarfm.bing.ui.components.ExpressiveSwitch
 import com.znarfm.bing.ui.components.ReminderTimePickerDialog
+import com.znarfm.bing.ui.components.SignOutConfirmDialog
 import com.znarfm.bing.ui.theme.AppThemeMode
 
 private val ThemeOptionRows = listOf(
@@ -110,6 +110,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
     val context = LocalContext.current
     var showTimePicker by remember { mutableStateOf(false) }
     var showExitConfirm by remember { mutableStateOf(false) }
+    var showSignOutConfirm by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -139,6 +140,16 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                 onExitApp()
             },
             onDismiss = { showExitConfirm = false }
+        )
+    }
+
+    if (showSignOutConfirm) {
+        SignOutConfirmDialog(
+            onConfirm = {
+                showSignOutConfirm = false
+                viewModel.signOut()
+            },
+            onDismiss = { showSignOutConfirm = false }
         )
     }
 
@@ -195,8 +206,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                                 )
                                 Spacer(modifier = Modifier.size(ToggleButtonDefaults.IconSpacing))
                                 Text(
-                                    text = mode.label,
-                                    maxLines = 2
+                                    text = mode.label
                                 )
                             }
                         }
@@ -466,7 +476,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                         val versionText = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
                         val clipboard = context.getSystemService(ClipboardManager::class.java)
                         clipboard?.setPrimaryClip(ClipData.newPlainText("App Version", versionText))
-                        Toast.makeText(context, "Version copied", Toast.LENGTH_SHORT).show()
+                        viewModel.showStatusMessage("Version copied")
                     },
                     icon = Icons.Rounded.Info,
                     supportingText = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
@@ -512,7 +522,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                 ConfigSegmentedItem(
                     index = 4,
                     count = 6,
-                    onClick = { viewModel.signOut() },
+                    onClick = { showSignOutConfirm = true },
                     icon = Icons.AutoMirrored.Rounded.Logout,
                     supportingText = "Clear Bing cookies and return to sign-in"
                 ) {

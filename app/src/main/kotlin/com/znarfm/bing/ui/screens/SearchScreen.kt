@@ -1,6 +1,9 @@
 package com.znarfm.bing.ui.screens
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.os.Build
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebResourceError
@@ -9,6 +12,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -25,7 +30,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -79,27 +84,32 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import com.znarfm.bing.ui.AppUiState
 import com.znarfm.bing.ui.SearchState
 import com.znarfm.bing.ui.SearchViewModel
-import com.znarfm.bing.utils.configureRewardsWebView
 import com.znarfm.bing.ui.components.ExpressiveWavyProgress
 import com.znarfm.bing.ui.components.LoginReminderDialog
 import com.znarfm.bing.ui.components.UpdateAvailableDialog
 import com.znarfm.bing.ui.theme.AppThemeMode
+import com.znarfm.bing.utils.configureRewardsWebView
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -110,8 +120,24 @@ import kotlin.math.roundToInt
 fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () -> Unit) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val cookieFlushScope = rememberCoroutineScope()
     var canGoBackInWebView by remember { mutableStateOf(false) }
     var backProgress by remember { mutableFloatStateOf(0f) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { viewModel.startSearch() }
+    val startSearch: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            viewModel.startSearch()
+        }
+    }
 
     // Persistent WebView kept alive across tab switches
     val persistentWebView = remember {
@@ -132,7 +158,13 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     canGoBackInWebView = view?.canGoBack() == true
-                    CookieManager.getInstance().flush()
+                    val cookieManager = CookieManager.getInstance()
+                    cookieFlushScope.launch(Dispatchers.IO) {
+                        try {
+                            cookieManager.flush()
+                        } catch (_: Throwable) {
+                        }
+                    }
 
                     if (mainFrameFailed) {
                         viewModel.onPageResult(url, success = false, error = mainFrameErrorDesc)
@@ -173,8 +205,11 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                     canGoBackInWebView = view?.canGoBack() == true
                 }
             }
-            loadUrl("https://www.bing.com")
         }
+    }
+
+    LaunchedEffect(persistentWebView) {
+        persistentWebView.loadUrl("https://www.bing.com")
     }
 
     LaunchedEffect(uiState.dataSaver) {
@@ -246,7 +281,8 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp || maxHeight < 480.dp
-        val useSideBySide = maxWidth >= 600.dp || (maxHeight < 480.dp && maxWidth >= 480.dp)
+        val useSideBySide = maxWidth >= 680.dp || (maxHeight < 480.dp && maxWidth >= 600.dp)
+        val controlsWidth = (maxWidth * 0.42f).coerceIn(280.dp, 340.dp)
         val searchSelected = uiState.selectedTab == 0
         val configSelected = uiState.selectedTab == 1
 
@@ -376,7 +412,9 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                             viewModel = viewModel,
                             persistentWebView = persistentWebView,
                             useSideBySide = useSideBySide,
-                            backProgress = backProgress
+                            controlsWidth = controlsWidth,
+                            backProgress = backProgress,
+                            onStartSearch = startSearch
                         )
                     } else {
                         Box(
@@ -468,7 +506,7 @@ private fun StreakBadge(currentStreak: Int, bestStreak: Int) {
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.semantics { contentDescription = accessibleLabel }
+        modifier = Modifier.clearAndSetSemantics { contentDescription = accessibleLabel }
     ) {
         Text(
             text = label,
@@ -487,6 +525,8 @@ private fun SearchTabContent(
     viewModel: SearchViewModel,
     persistentWebView: WebView,
     useSideBySide: Boolean,
+    controlsWidth: Dp,
+    onStartSearch: () -> Unit,
     backProgress: Float = 0f
 ) {
     if (useSideBySide) {
@@ -507,8 +547,9 @@ private fun SearchTabContent(
             SearchControlsCard(
                 uiState = uiState,
                 viewModel = viewModel,
+                onStartSearch = onStartSearch,
                 modifier = Modifier
-                    .width(340.dp)
+                    .width(controlsWidth)
                     .fillMaxHeight()
                     .verticalScroll(rememberScrollState())
             )
@@ -532,6 +573,7 @@ private fun SearchTabContent(
             SearchControlsCard(
                 uiState = uiState,
                 viewModel = viewModel,
+                onStartSearch = onStartSearch,
                 modifier = Modifier
                     .widthIn(max = 600.dp)
                     .fillMaxWidth()
@@ -568,7 +610,12 @@ private fun WebViewCard(persistentWebView: WebView, backProgress: Float, modifie
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SearchControlsCard(uiState: AppUiState, viewModel: SearchViewModel, modifier: Modifier = Modifier) {
+private fun SearchControlsCard(
+    uiState: AppUiState,
+    viewModel: SearchViewModel,
+    onStartSearch: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val isSearching = uiState.searchState is SearchState.InProgress
 
     Card(
@@ -724,7 +771,7 @@ private fun SearchControlsCard(uiState: AppUiState, viewModel: SearchViewModel, 
                     if (isSearching) {
                         viewModel.cancelSearch()
                     } else {
-                        viewModel.startSearch()
+                        onStartSearch()
                     }
                 },
                 shapes = ButtonDefaults.shapes(),
@@ -739,7 +786,7 @@ private fun SearchControlsCard(uiState: AppUiState, viewModel: SearchViewModel, 
                 contentPadding = ButtonDefaults.ContentPadding,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .heightIn(min = 52.dp)
             ) {
                 Icon(
                     imageVector = if (isSearching) Icons.Rounded.Cancel else Icons.Rounded.PlayArrow,

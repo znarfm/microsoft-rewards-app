@@ -1,6 +1,5 @@
 package com.znarfm.bing.ui.screens
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LockOpen
@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,14 +40,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val HOLD_TO_WAKE_MS = 1500
@@ -55,13 +58,20 @@ private const val DOUBLE_BACK_WINDOW_MS = 2000L
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AmoledOverlay(onDismiss: () -> Unit) {
-    val context = LocalContext.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
 
     var touchPosition by remember { mutableStateOf<Offset?>(null) }
     val holdProgress = remember { Animatable(0f) }
     var lastBackPressTime by remember { mutableLongStateOf(0L) }
+    var showBackHint by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showBackHint) {
+        if (showBackHint) {
+            delay(DOUBLE_BACK_WINDOW_MS)
+            showBackHint = false
+        }
+    }
 
     val isHolding = touchPosition != null && holdProgress.value > 0f
     val indicatorScale by animateFloatAsState(
@@ -81,11 +91,7 @@ fun AmoledOverlay(onDismiss: () -> Unit) {
             onDismiss()
         } else {
             lastBackPressTime = now
-            Toast.makeText(
-                context,
-                "Press back again or hold screen for 1.5s to wake",
-                Toast.LENGTH_SHORT
-            ).show()
+            showBackHint = true
         }
     }
 
@@ -95,7 +101,11 @@ fun AmoledOverlay(onDismiss: () -> Unit) {
             .background(Color.Black)
             .semantics {
                 contentDescription =
-                    "AMOLED screen-off overlay. Hold screen for 1.5 seconds or press Back twice to wake."
+                    "AMOLED screen-off overlay. Double tap, hold screen for 1.5 seconds, or press Back twice to wake."
+                onClick(label = "Wake screen") {
+                    onDismiss()
+                    true
+                }
             }
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -184,6 +194,17 @@ fun AmoledOverlay(onDismiss: () -> Unit) {
                     )
                 }
             }
+        }
+        if (showBackHint && touchPosition == null) {
+            Text(
+                text = "Press Back again or hold screen for 1.5s to wake",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.78f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 32.dp, vertical = 48.dp)
+            )
         }
     }
 }

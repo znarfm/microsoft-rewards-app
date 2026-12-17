@@ -43,6 +43,7 @@ class SearchForegroundService : Service() {
                     } else {
                         startForeground(NotificationHelper.PROGRESS_NOTIFICATION_ID, notification)
                     }
+                    isRunning = true
                 } catch (_: Throwable) {
                     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                     manager?.notify(NotificationHelper.PROGRESS_NOTIFICATION_ID, notification)
@@ -50,6 +51,7 @@ class SearchForegroundService : Service() {
             }
 
             ACTION_STOP -> {
+                isRunning = false
                 releaseWakeLock()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     stopForeground(STOP_FOREGROUND_REMOVE)
@@ -95,6 +97,7 @@ class SearchForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         releaseWakeLock()
         super.onDestroy()
     }
@@ -102,6 +105,10 @@ class SearchForegroundService : Service() {
     companion object {
         const val ACTION_START_OR_UPDATE = "com.znarfm.bing.FGS_START_OR_UPDATE"
         const val ACTION_STOP = "com.znarfm.bing.FGS_STOP"
+
+        @Volatile
+        var isRunning: Boolean = false
+            private set
 
         private const val EXTRA_CURRENT = "extra_current"
         private const val EXTRA_TOTAL = "extra_total"

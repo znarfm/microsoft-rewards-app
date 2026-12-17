@@ -32,6 +32,21 @@ enum class AppThemeMode(val storageKey: String, val label: String) {
     }
 }
 
+private const val FALLBACK_LIGHT_SURFACE_ARGB: Int = 0xFFF8F9FF.toInt()
+private const val FALLBACK_DARK_SURFACE_ARGB: Int = 0xFF111318.toInt()
+private const val AMOLED_SURFACE_ARGB: Int = 0xFF000000.toInt()
+
+fun isDarkTheme(themeMode: AppThemeMode, systemDark: Boolean): Boolean = when (themeMode) {
+    AppThemeMode.SYSTEM -> systemDark
+    AppThemeMode.LIGHT -> false
+    AppThemeMode.DARK, AppThemeMode.AMOLED -> true
+}
+
+fun resolveWindowBackgroundArgb(themeMode: AppThemeMode, systemDark: Boolean): Int = when (themeMode) {
+    AppThemeMode.AMOLED -> AMOLED_SURFACE_ARGB
+    else -> if (isDarkTheme(themeMode, systemDark)) FALLBACK_DARK_SURFACE_ARGB else FALLBACK_LIGHT_SURFACE_ARGB
+}
+
 private val FallbackLightScheme = lightColorScheme(
     primary = Color(0xFF0061B0),
     onPrimary = Color.White,
@@ -45,9 +60,9 @@ private val FallbackLightScheme = lightColorScheme(
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFF3DAFF),
     onTertiaryContainer = Color(0xFF251431),
-    background = Color(0xFFF8F9FF),
+    background = Color(FALLBACK_LIGHT_SURFACE_ARGB),
     onBackground = Color(0xFF191C20),
-    surface = Color(0xFFF8F9FF),
+    surface = Color(FALLBACK_LIGHT_SURFACE_ARGB),
     onSurface = Color(0xFF191C20),
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color(0xFFF2F3FA),
@@ -69,9 +84,9 @@ private val FallbackDarkScheme = darkColorScheme(
     onTertiary = Color(0xFF3B2947),
     tertiaryContainer = Color(0xFF523F5F),
     onTertiaryContainer = Color(0xFFF3DAFF),
-    background = Color(0xFF111318),
+    background = Color(FALLBACK_DARK_SURFACE_ARGB),
     onBackground = Color(0xFFE1E2E8),
-    surface = Color(0xFF111318),
+    surface = Color(FALLBACK_DARK_SURFACE_ARGB),
     onSurface = Color(0xFFE1E2E8),
     surfaceContainerLowest = Color(0xFF0C0E13),
     surfaceContainerLow = Color(0xFF191C20),
@@ -84,6 +99,7 @@ private fun ColorScheme.toAmoledScheme(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,
     surfaceDim = Color.Black,
+    surfaceBright = Color(0xFF222222),
     surfaceContainerLowest = Color.Black,
     surfaceContainerLow = Color(0xFF0A0A0A),
     surfaceContainer = Color(0xFF121212),
@@ -137,11 +153,7 @@ val ExpressiveTypography = Typography(
 fun MicrosoftRewardsTheme(themeMode: AppThemeMode, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
-    val useDark = when (themeMode) {
-        AppThemeMode.SYSTEM -> systemDark
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.DARK, AppThemeMode.AMOLED -> true
-    }
+    val useDark = isDarkTheme(themeMode, systemDark)
 
     val baseScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)

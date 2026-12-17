@@ -110,6 +110,10 @@ class SearchViewModel(application: Application, val prefs: PreferencesRepository
         _uiState.update { it.copy(statusBannerMessage = null) }
     }
 
+    fun showStatusMessage(message: String) {
+        _uiState.update { it.copy(statusBannerMessage = message) }
+    }
+
     fun markLoginReminderShown(dontShowAgain: Boolean) {
         if (dontShowAgain) {
             prefs.showLoginReminderPopup = false
