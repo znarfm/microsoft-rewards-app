@@ -1,0 +1,750 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T16:02:42Z",
+  "title": "Design System: Bing Rewards Automator",
+  "extensions": {
+    "colorMeta": {
+      "ms-blue": {
+        "role": "primary",
+        "displayName": "Microsoft Blue",
+        "canonical": "#0061B0",
+        "tonalRamp": [
+          "#000B20",
+          "#002450",
+          "#004282",
+          "#0762B0",
+          "#3785D5",
+          "#67A9F1",
+          "#9DCEFF",
+          "#D6F2FF"
+        ]
+      },
+      "on-ms-blue": {
+        "role": "primary",
+        "displayName": "On Microsoft Blue",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "primary-container": {
+        "role": "primary",
+        "displayName": "Primary Container",
+        "canonical": "#D3E4FF",
+        "tonalRamp": [
+          "#080B11",
+          "#1D2532",
+          "#374355",
+          "#546279",
+          "#74839B",
+          "#98A6BC",
+          "#BFCADB",
+          "#E9EFF8"
+        ]
+      },
+      "on-primary-container": {
+        "role": "primary",
+        "displayName": "On Primary Container",
+        "canonical": "#001C3A",
+        "tonalRamp": [
+          "#050C15",
+          "#152639",
+          "#2A4460",
+          "#456486",
+          "#6585AA",
+          "#8BA8C9",
+          "#B6CCE5",
+          "#E3F0FE"
+        ]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Slate Blue",
+        "canonical": "#535F70",
+        "tonalRamp": [
+          "#080B10",
+          "#1F252F",
+          "#394351",
+          "#566273",
+          "#778395",
+          "#9AA6B6",
+          "#C1CAD6",
+          "#EAEFF6"
+        ]
+      },
+      "secondary-container": {
+        "role": "secondary",
+        "displayName": "Secondary Container",
+        "canonical": "#D7E3F8",
+        "tonalRamp": [
+          "#090B10",
+          "#20252F",
+          "#3A4251",
+          "#586273",
+          "#788395",
+          "#9CA5B6",
+          "#C2CAD7",
+          "#EAEFF6"
+        ]
+      },
+      "on-secondary-container": {
+        "role": "secondary",
+        "displayName": "On Secondary Container",
+        "canonical": "#101C2B",
+        "tonalRamp": [
+          "#080B10",
+          "#1E262F",
+          "#384352",
+          "#546374",
+          "#758497",
+          "#99A6B7",
+          "#C0CAD7",
+          "#E9EFF7"
+        ]
+      },
+      "tertiary": {
+        "role": "tertiary",
+        "displayName": "Muted Violet",
+        "canonical": "#6B5778",
+        "tonalRamp": [
+          "#0E0911",
+          "#2B2032",
+          "#4B3B55",
+          "#6C5879",
+          "#8E799B",
+          "#AF9DBC",
+          "#D1C3DB",
+          "#F3EBF9"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface Light",
+        "canonical": "#F8F9FF",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242527",
+          "#414246",
+          "#606166",
+          "#818287",
+          "#A4A4A9",
+          "#C8C9CC",
+          "#EEEEF0"
+        ]
+      },
+      "on-surface": {
+        "role": "neutral",
+        "displayName": "On Surface Light",
+        "canonical": "#191C20",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#232528",
+          "#3F4246",
+          "#5E6266",
+          "#7F8388",
+          "#A2A5AA",
+          "#C7C9CD",
+          "#EDEEF1"
+        ]
+      },
+      "surface-container-lowest": {
+        "role": "neutral",
+        "displayName": "Surface Container Lowest",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "surface-container-low": {
+        "role": "neutral",
+        "displayName": "Surface Container Low",
+        "canonical": "#F2F3FA",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#242528",
+          "#414246",
+          "#606167",
+          "#818288",
+          "#A4A4AA",
+          "#C8C9CD",
+          "#EEEEF1"
+        ]
+      },
+      "surface-container-high": {
+        "role": "neutral",
+        "displayName": "Surface Container High",
+        "canonical": "#E6E8EE",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242528",
+          "#414246",
+          "#5F6166",
+          "#808287",
+          "#A3A5A9",
+          "#C8C9CD",
+          "#EEEEF0"
+        ]
+      },
+      "surface-container-highest": {
+        "role": "neutral",
+        "displayName": "Surface Container Highest",
+        "canonical": "#E1E2E8",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242528",
+          "#414246",
+          "#606166",
+          "#818287",
+          "#A4A4A9",
+          "#C8C9CD",
+          "#EEEEF0"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Primary Dark",
+        "canonical": "#A2C9FF",
+        "tonalRamp": [
+          "#040B18",
+          "#12253F",
+          "#264369",
+          "#406291",
+          "#6084B5",
+          "#87A7D4",
+          "#B3CBED",
+          "#E2F0FF"
+        ]
+      },
+      "primary-container-dark": {
+        "role": "primary",
+        "displayName": "Primary Container Dark",
+        "canonical": "#004885",
+        "tonalRamp": [
+          "#010B1C",
+          "#022548",
+          "#0D4376",
+          "#2763A1",
+          "#4985C6",
+          "#74A9E4",
+          "#A6CDFA",
+          "#DBF1FF"
+        ]
+      },
+      "secondary-dark": {
+        "role": "secondary",
+        "displayName": "Secondary Dark",
+        "canonical": "#BBC7DB",
+        "tonalRamp": [
+          "#090B10",
+          "#20252F",
+          "#3A4251",
+          "#576273",
+          "#788395",
+          "#9CA6B6",
+          "#C2CAD6",
+          "#EAEFF6"
+        ]
+      },
+      "secondary-container-dark": {
+        "role": "secondary",
+        "displayName": "Secondary Container Dark",
+        "canonical": "#3C4758",
+        "tonalRamp": [
+          "#080B10",
+          "#1F252F",
+          "#394351",
+          "#576274",
+          "#778396",
+          "#9BA6B7",
+          "#C1CAD7",
+          "#EAEFF6"
+        ]
+      },
+      "on-secondary-container-dark": {
+        "role": "secondary",
+        "displayName": "On Secondary Container Dark",
+        "canonical": "#D7E3F8",
+        "tonalRamp": [
+          "#090B10",
+          "#20252F",
+          "#3A4251",
+          "#586273",
+          "#788395",
+          "#9CA5B6",
+          "#C2CAD7",
+          "#EAEFF6"
+        ]
+      },
+      "tertiary-dark": {
+        "role": "tertiary",
+        "displayName": "Tertiary Dark",
+        "canonical": "#D7BEE4",
+        "tonalRamp": [
+          "#0E0911",
+          "#2C1F32",
+          "#4C3A55",
+          "#6D5878",
+          "#8F789B",
+          "#B19CBB",
+          "#D2C3DB",
+          "#F4EBF8"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface Dark",
+        "canonical": "#111318",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232528",
+          "#404247",
+          "#5F6167",
+          "#7F8289",
+          "#A2A5AB",
+          "#C7C9CE",
+          "#EDEEF1"
+        ]
+      },
+      "on-surface-dark": {
+        "role": "neutral",
+        "displayName": "On Surface Dark",
+        "canonical": "#E1E2E8",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242528",
+          "#414246",
+          "#606166",
+          "#818287",
+          "#A4A4A9",
+          "#C8C9CD",
+          "#EEEEF0"
+        ]
+      },
+      "surface-container-lowest-dark": {
+        "role": "neutral",
+        "displayName": "Surface Container Lowest Dark",
+        "canonical": "#0C0E13",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232528",
+          "#404247",
+          "#5E6168",
+          "#7F8289",
+          "#A2A5AB",
+          "#C7C9CE",
+          "#EDEEF1"
+        ]
+      },
+      "surface-container-low-dark": {
+        "role": "neutral",
+        "displayName": "Surface Container Low Dark",
+        "canonical": "#191C20",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#232528",
+          "#3F4246",
+          "#5E6266",
+          "#7F8388",
+          "#A2A5AA",
+          "#C7C9CD",
+          "#EDEEF1"
+        ]
+      },
+      "surface-container-high-dark": {
+        "role": "neutral",
+        "displayName": "Surface Container High Dark",
+        "canonical": "#282A2F",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#242528",
+          "#404247",
+          "#5F6167",
+          "#808288",
+          "#A3A5AA",
+          "#C7C9CD",
+          "#EDEEF1"
+        ]
+      },
+      "surface-container-highest-dark": {
+        "role": "neutral",
+        "displayName": "Surface Container Highest Dark",
+        "canonical": "#32353A",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232528",
+          "#404247",
+          "#5E6167",
+          "#7F8288",
+          "#A2A5AA",
+          "#C7C9CD",
+          "#EDEEF1"
+        ]
+      },
+      "amoled-black": {
+        "role": "neutral",
+        "displayName": "AMOLED Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "amoled-container-low": {
+        "role": "neutral",
+        "displayName": "AMOLED Container Low",
+        "canonical": "#0A0A0A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "amoled-container": {
+        "role": "neutral",
+        "displayName": "AMOLED Container",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "amoled-container-high": {
+        "role": "neutral",
+        "displayName": "AMOLED Container High",
+        "canonical": "#1A1A1A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "amoled-container-highest": {
+        "role": "neutral",
+        "displayName": "AMOLED Container Highest",
+        "canonical": "#222222",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "#1F0000",
+          "#4E0000",
+          "#800304",
+          "#AF251D",
+          "#D74D40",
+          "#F67B6C",
+          "#FFAD9F",
+          "#FFE0D7"
+        ]
+      },
+      "on-error": {
+        "role": "error",
+        "displayName": "On Error",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-large": {
+        "displayName": "Display Large",
+        "purpose": "Largest expressive role; defined in theme for scale completeness."
+      },
+      "headline-medium": {
+        "displayName": "Headline Medium",
+        "purpose": "Section-scale emphasis."
+      },
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "Streak stat values and login WebView top bar title."
+      },
+      "title-medium": {
+        "displayName": "Title Medium",
+        "purpose": "Top app bar title, config section headers, button labels."
+      },
+      "label-large": {
+        "displayName": "Label Large",
+        "purpose": "Section kickers, time chip value, progress status."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "motion-scheme-expressive",
+        "value": "MotionScheme.expressive()",
+        "purpose": "Global spatial and effects motion specs from MaterialExpressiveTheme."
+      },
+      {
+        "name": "spatial-default",
+        "value": "defaultSpatialSpec()",
+        "purpose": "Expand/shrink of conditional config rows and progress panel; AMOLED wake ring scale."
+      },
+      {
+        "name": "effects-fast",
+        "value": "fastEffectsSpec()",
+        "purpose": "Fades for conditional content and AMOLED wake ring alpha."
+      },
+      {
+        "name": "progress-animated",
+        "value": "ProgressIndicatorDefaults.ProgressAnimationSpec",
+        "purpose": "Determinate wavy progress animation."
+      },
+      {
+        "name": "wave-motion",
+        "value": "amplitude 1f, wavelength 20dp, waveSpeed 20dp",
+        "purpose": "Wavy linear progress indicators never flatten at low/high progress."
+      },
+      {
+        "name": "hold-to-wake",
+        "value": "1500ms",
+        "purpose": "AMOLED overlay hold duration to dismiss."
+      },
+      {
+        "name": "double-back-window",
+        "value": "2000ms",
+        "purpose": "AMOLED overlay double-Back wake window."
+      },
+      {
+        "name": "predictive-back-scale",
+        "value": "scale 1 - progress*0.06, alpha 1 - progress*0.25",
+        "purpose": "Back-gesture preview on Config content and WebView card."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "<600dp",
+        "purpose": "Single column and ShortNavigationBar."
+      },
+      {
+        "name": "expanded",
+        "value": "\u2265600dp",
+        "purpose": "NavigationRail and side-by-side WebView + 340dp controls column."
+      },
+      {
+        "name": "short-landscape",
+        "value": "maxHeight < 480dp",
+        "purpose": "NavigationRail; side-by-side when maxWidth \u2265 480dp."
+      },
+      {
+        "name": "config-max-width",
+        "value": "600dp",
+        "purpose": "Centered Config content cap."
+      },
+      {
+        "name": "login-card-max-width",
+        "value": "480dp",
+        "purpose": "Login card width cap."
+      },
+      {
+        "name": "side-controls-width",
+        "value": "340dp",
+        "purpose": "Side-by-side controls column width."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width 52dp filled action for starting a search, signing in, or confirming.",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\"/></svg><span>Start search</span></button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; padding:0 24px; border:none; border-radius:26px; background:#0061B0; color:#FFFFFF; font-family:Roboto,sans-serif; font-size:16px; font-weight:700; letter-spacing:0.1px; cursor:pointer; transition:border-radius 180ms cubic-bezier(0.2,0,0,1), background 180ms ease, transform 120ms ease; } .ds-btn-primary:hover { background:#004E8F; border-radius:18px; } .ds-btn-primary:focus-visible { outline:3px solid #A2C9FF; outline-offset:2px; } .ds-btn-primary:active { transform:scale(0.98); border-radius:12px; } .ds-btn-primary:disabled { background:#E1E2E8; color:#8C9199; cursor:not-allowed; }"
+    },
+    {
+      "name": "Destructive Cancel Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Error-colored 52dp action shown while a search session is running.",
+      "html": "<button class=\"ds-btn-destructive\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm5 11H7v-2h10v2Z\"/></svg><span>Cancel search</span></button>",
+      "css": ".ds-btn-destructive { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; padding:0 24px; border:none; border-radius:26px; background:#B3261E; color:#FFFFFF; font-family:Roboto,sans-serif; font-size:16px; font-weight:700; cursor:pointer; transition:border-radius 180ms cubic-bezier(0.2,0,0,1), background 180ms ease; } .ds-btn-destructive:hover { background:#8C1D18; border-radius:18px; } .ds-btn-destructive:focus-visible { outline:3px solid #FFB4AB; outline-offset:2px; } .ds-btn-destructive:active { border-radius:12px; transform:scale(0.98); }"
+    },
+    {
+      "name": "Connected Theme Toggle Group",
+      "kind": "chip",
+      "refersTo": "segmented-list-item",
+      "description": "Fixed 2\u00d72 connected ToggleButton grid for System, Light, Dark, and AMOLED.",
+      "html": "<div class=\"ds-toggle-group\" role=\"radiogroup\" aria-label=\"App theme\"><button class=\"ds-toggle ds-toggle-leading ds-toggle-on\" role=\"radio\" aria-checked=\"true\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"currentColor\"><path d=\"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2v14a7 7 0 0 1 0-14Z\"/></svg>System</button><button class=\"ds-toggle ds-toggle-trailing\" role=\"radio\" aria-checked=\"false\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"currentColor\"><path d=\"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5h0v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M19.1 4.9 17 7m-10 10-2.1 2.1\"/></svg>Light</button></div>",
+      "css": ".ds-toggle-group { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:420px; font-family:Roboto,sans-serif; } .ds-toggle { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:8px 16px; border:1px solid #74777F; background:transparent; color:#191C20; font-size:14px; font-weight:600; cursor:pointer; transition:background 180ms ease, border-radius 180ms ease; } .ds-toggle:hover { background:#E6E8EE; } .ds-toggle:focus-visible { outline:3px solid #0061B0; outline-offset:2px; } .ds-toggle:active { background:#D7E3F8; } .ds-toggle-leading { border-radius:26px 6px 6px 26px; } .ds-toggle-trailing { border-radius:6px 26px 26px 6px; } .ds-toggle-on { background:#D3E4FF; color:#001C3A; border-color:#0061B0; }"
+    },
+    {
+      "name": "Segmented Switch Row",
+      "kind": "custom",
+      "refersTo": "segmented-list-item",
+      "description": "Config row combining icon, bold title, supporting copy, and an expressive switch.",
+      "html": "<button class=\"ds-row\" role=\"switch\" aria-checked=\"true\"><span class=\"ds-row-icon\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"><path d=\"M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Zm0 2.2 6 2.2V12c0 3.8-2.4 6.5-6 7.1-3.6-.6-6-3.3-6-7.1V7.4l6-2.2Z\"/></svg></span><span class=\"ds-row-body\"><span class=\"ds-row-title\">Data saver mode</span><span class=\"ds-row-sub\">Blocks WebView images &amp; media for faster searches</span></span><span class=\"ds-switch\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"currentColor\"><path d=\"m9.5 16.2-4.2-4.2L3.9 13.4l5.6 5.6 10.6-10.6-1.4-1.4z\"/></svg></span></button>",
+      "css": ".ds-row { display:flex; align-items:center; width:100%; max-width:560px; padding:14px 16px; border:none; border-radius:24px; background:#F2F3FA; color:#191C20; font-family:Roboto,sans-serif; text-align:left; cursor:pointer; transition:background 180ms ease, border-radius 180ms ease; } .ds-row:hover { background:#E6E8EE; } .ds-row:focus-visible { outline:3px solid #0061B0; outline-offset:2px; } .ds-row:active { background:#E1E2E8; } .ds-row-icon { color:#0061B0; margin-right:16px; display:inline-flex; } .ds-row-body { flex:1; display:flex; flex-direction:column; gap:2px; } .ds-row-title { font-size:16px; font-weight:600; } .ds-row-sub { font-size:12px; color:#44474E; } .ds-switch { width:52px; height:32px; border-radius:16px; background:#0061B0; position:relative; flex:0 0 auto; margin-left:16px; } .ds-switch svg { position:absolute; top:8px; right:8px; color:#FFFFFF; }"
+    },
+    {
+      "name": "Wavy Progress Card",
+      "kind": "card",
+      "refersTo": "card-controls",
+      "description": "Active search status panel with wavy progress, countdown, and tabular meta.",
+      "html": "<div class=\"ds-progress-card\"><div class=\"ds-progress-head\"><span class=\"ds-progress-status\">Next search in 12s\u2026</span><span class=\"ds-progress-pct\">45%</span></div><svg class=\"ds-wave\" viewBox=\"0 0 300 16\" preserveAspectRatio=\"none\" aria-label=\"Search progress: 10 of 22\"><path d=\"M0 8 Q 10 2 20 8 T 40 8 T 60 8 T 80 8 T 100 8 T 120 8 T 140 8 T 160 8 T 180 8 T 200 8 T 220 8 T 240 8 T 260 8 T 280 8 T 300 8\" fill=\"none\" stroke=\"#E1E2E8\" stroke-width=\"4\"/><path d=\"M0 8 Q 10 2 20 8 T 40 8 T 60 8 T 80 8 T 100 8 T 120 8 T 140 8\" fill=\"none\" stroke=\"#0061B0\" stroke-width=\"4\"/></svg><div class=\"ds-progress-foot\"><span>10/22 completed</span><span>~3m 20s left</span></div></div>",
+      "css": ".ds-progress-card { max-width:400px; padding:12px; border-radius:18px; background:#E6E8EE; font-family:Roboto,sans-serif; display:flex; flex-direction:column; gap:8px; } .ds-progress-head { display:flex; justify-content:space-between; align-items:center; color:#0061B0; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; } .ds-wave { width:100%; height:16px; display:block; } .ds-progress-foot { display:flex; justify-content:space-between; color:#44474E; font-size:12px; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Streak Badge",
+      "kind": "chip",
+      "refersTo": "streak-badge",
+      "description": "Compact top-bar badge showing current or best daily streak.",
+      "html": "<span class=\"ds-badge\">\ud83d\udd25 12</span>",
+      "css": ".ds-badge { display:inline-flex; align-items:center; padding:6px 10px; border-radius:14px; background:#D7E3F8; color:#101C2B; font-family:Roboto,sans-serif; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Streak Stat Tile",
+      "kind": "card",
+      "refersTo": "stat-tile",
+      "description": "Primary-container tile for current or best streak value.",
+      "html": "<div class=\"ds-stat\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"currentColor\"><path d=\"M12 2c1 4-2 5.5-2 8.5 0 1.6 1.2 2.5 2.5 2.5 1.6 0 2.7-1.2 2.7-2.8 2.2 1.6 3.8 4.2 3.8 7.3 0 3-2.7 4.5-7 4.5s-7-1.5-7-4.5c0-3.8 2.8-6.2 5-9.5.7-1.1 1.5-3.8 2-6Z\"/></svg><div class=\"ds-stat-value\">12 days</div><div class=\"ds-stat-caption\">Current streak</div></div>",
+      "css": ".ds-stat { width:150px; padding:16px; border-radius:18px; background:#D3E4FF; color:#001C3A; font-family:Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; text-align:center; } .ds-stat-value { margin-top:6px; font-size:22px; font-weight:800; line-height:28px; font-variant-numeric:tabular-nums; } .ds-stat-caption { font-size:12px; }"
+    },
+    {
+      "name": "Sign-in Card",
+      "kind": "card",
+      "description": "Pre-login hero card with Cookie9Sided avatar, Microsoft sign-in CTA, and skip action.",
+      "html": "<div class=\"ds-signin\"><div class=\"ds-cookie\"><svg viewBox=\"0 0 24 24\" width=\"44\" height=\"44\" fill=\"currentColor\"><path d=\"M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z\"/></svg></div><h1>Sign in to Microsoft</h1><p>Sign in with your Microsoft account so your automated Bing searches count toward your daily Microsoft Rewards points.</p><button class=\"ds-btn-primary\">Sign in</button><button class=\"ds-text-btn\">Skip for now</button></div>",
+      "css": ".ds-signin { max-width:420px; padding:28px; border-radius:28px; background:#F2F3FA; color:#191C20; font-family:Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; } .ds-cookie { width:84px; height:84px; border-radius:30% 70% 65% 35% / 35% 40% 60% 65%; background:#D3E4FF; color:#001C3A; display:flex; align-items:center; justify-content:center; } .ds-signin h1 { margin:12px 0 0; font-size:24px; font-weight:800; } .ds-signin p { margin:0 0 16px; font-size:16px; color:#44474E; line-height:24px; } .ds-text-btn { border:none; background:transparent; color:#0061B0; font-family:Roboto,sans-serif; font-size:14px; font-weight:600; padding:12px 16px; border-radius:20px; cursor:pointer; } .ds-text-btn:hover { background:#D3E4FF; } .ds-text-btn:focus-visible { outline:3px solid #0061B0; outline-offset:2px; } .ds-text-btn:active { background:#C2D8FA; }"
+    },
+    {
+      "name": "AMOLED Wake Ring",
+      "kind": "custom",
+      "description": "Hold-to-wake feedback on the pure-black AMOLED screen-off overlay.",
+      "html": "<div class=\"ds-wake\"><div class=\"ds-burst\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"currentColor\"><path d=\"M17 9V7a5 5 0 0 0-10 0h2a3 3 0 0 1 6 0v2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1Zm0 10H6v-8h11v8Z\"/></svg><span>63%</span></div></div>",
+      "css": ".ds-wake { display:flex; align-items:center; justify-content:center; padding:40px; background:#000000; border-radius:24px; max-width:220px; } .ds-burst { width:132px; height:132px; border-radius:42% 58% 50% 50% / 55% 45% 55% 45%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:rgba(255,255,255,0.85); font-family:Roboto,sans-serif; font-size:12px; font-weight:700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Expressive Control Deck",
+    "overview": "Bing Rewards Automator is a native Android Material 3 Expressive control deck for a single job: get daily Microsoft Rewards searches running, then monitor and stop them with minimal attention. Shape and motion carry state \u2014 morphing buttons, wavy progress, segmented list rows, expressive switches \u2014 while tonal surface containers keep the controls scannable and the embedded WebView dominant.\n\nColor comes from Material You dynamic wallpaper palettes on Android 12+, with a static Microsoft Blue (`#0061B0`) seed fallback for older devices. Dark theme is a first-class scheme and pure-black AMOLED is a first-class theme mode. The interface stays direct and legible during unattended runs; it never turns the automation into a game or a marketing surface.\n\nExplicit rejections confirmed for future work: no iOS/Cupertino controls or navigation patterns, no stock Material 2 default look, no neon/gamer HUD styling or glow effects.",
+    "keyCharacteristics": [
+      "Material 3 Expressive components with `MotionScheme.expressive()`",
+      "Tonal surface hierarchy instead of drop shadows",
+      "Dynamic Material You color with Microsoft Blue fallback",
+      "Pure-black AMOLED floor with tonal gray containers",
+      "52dp morphing primary action buttons and connected toggle groups",
+      "Wavy progress indicators with a forced `1f` amplitude while active"
+    ],
+    "rules": [
+      {
+        "name": "The Wallpaper Wins Rule",
+        "body": "On Android 12+ (`API 31+`) dynamic color replaces the fallback scheme; never hardcode a brand color in UI code \u2014 only the static fallback schemes and AMOLED conversion live in `Theme.kt`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pure-Black Floor Rule",
+        "body": "AMOLED mode sets `background`, `surface`, `surfaceDim`, and `surfaceContainerLowest` to `#000000`; containers rise only through the gray tonal steps `#0A0A0A`\u2013`#222222`. Never use dark gray for the floor.",
+        "section": "colors"
+      },
+      {
+        "name": "The Role Token Rule",
+        "body": "Every composable color references `MaterialTheme.colorScheme` (or white-alpha on the black AMOLED overlay). Raw hex outside `Theme.kt` is a bug.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Timer Rule",
+        "body": "Any live-changing number \u2014 countdown, percentage, `x/y` progress, streak count, reminder time, version text \u2014 sets `fontFeatureSettings = \"tnum\"` so digits do not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bold Action Rule",
+        "body": "Primary actions and row titles use SemiBold/Bold weights (`FontWeight.Bold` / `SemiBold` / `ExtraBold`); supporting copy stays regular weight and `onSurfaceVariant`.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Drop-Shadow Rule",
+        "body": "Never add `shadowElevation`, `Modifier.shadow`, or arbitrary drop shadows; separate layers through Material surface container tones.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Overlay Flatness Rule",
+        "body": "The AMOLED screen-off overlay is pure `#000000` with white-alpha feedback only; no colored accents or gradients.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Connected Group Rule",
+        "body": "Theme selection is a fixed 2\u00d72 grid of connected `ToggleButton`s (`selectableGroup`, `connectedLeadingButtonShapes()` / `connectedTrailingButtonShapes()`, `ConnectedSpaceBetween`) \u2014 never an unconstrained `FlowRow`.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Never-Flatten Wave Rule",
+        "body": "Wavy progress indicators force `amplitude = { 1f }` (with animated progress) so waves stay visible below 10% and above 95%; indeterminate mode is used at 0% before the first search starts.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** build UI from Material 3 Expressive components (`MaterialExpressiveTheme`, `MotionScheme.expressive()`, `ToggleButton` connected groups, `SegmentedListItem`, wavy progress, `ShortNavigationBar`/`NavigationRail`).",
+      "**Do** resolve colors through `MaterialTheme.colorScheme` roles and preserve dynamic color on API 31+ with the `#0061B0` fallback below API 31.",
+      "**Do** keep AMOLED mode at pure `#000000` floor with gray tonal containers (`#0A0A0A`\u2013`#222222`).",
+      "**Do** use `52dp` height for primary buttons and at least `48dp` touch targets.",
+      "**Do** force wavy progress `amplitude = { 1f }` (`wavelength = 20.dp`, `waveSpeed = 20.dp`) and use tabular numerals for all live numbers.",
+      "**Do** place row content inside a `Row(verticalAlignment = Alignment.CenterVertically)` with symmetric `contentPadding` for `SegmentedListItem` to avoid top alignment on wrapped text.",
+      "**Do** keep motion responsive to state (`defaultSpatialSpec` for spatial expansion/shrink, `fastEffectsSpec` for fades) and preserve predictive Back behavior."
+    ],
+    "donts": [
+      "**Don't** use iOS/Cupertino controls, bottom-only nav on tablets, Cupertino dialogs, or ignore predictive Back.",
+      "**Don't** fall back to stock Material 2 styling or flat default components where expressive components exist.",
+      "**Don't** add neon/gamer HUD styling, glow effects, gradients, or arbitrary drop shadows.",
+      "**Don't** hardcode hex colors in screens/components (only in `Theme.kt` schemes and white-alpha overlay feedback).",
+      "**Don't** use fixed `px` text sizes; use Material type-scale roles in `sp` (`displayLarge`, `headlineMedium`, `titleLarge`, `titleMedium`, `labelLarge` overrides in `ExpressiveTypography`).",
+      "**Don't** hand-pick ad-hoc radii outside the observed shape vocabulary (`8/10/12/14/16/18/20/24/28dp` + `Cookie9Sided`/`SoftBurst`); prefer theme `Shapes` tokens.",
+      "**Don't** replace `ShortNavigationBar` with a custom bottom bar or stack FABs; keep one primary action per screen."
+    ]
+  }
+}
