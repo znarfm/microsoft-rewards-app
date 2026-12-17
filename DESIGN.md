@@ -144,7 +144,7 @@ Explicit rejections confirmed for future work: no iOS/Cupertino controls or navi
 
 ## Colors
 
-Palette character: adaptive Material 3 role scheme led by Microsoft Blue, with slate-blue secondary, muted violet tertiary, a cool near-white tonal surface stack in light mode, and pure-black AMOLED collapse. All UI color resolves through `MaterialTheme.colorScheme` roles; the hex values below are the static fallback schemes and AMOLED overrides in `ui/theme/Theme.kt`.
+Palette character: adaptive Material 3 role scheme led by Microsoft Blue, with slate-blue secondary, muted violet tertiary, a cool near-white tonal surface stack in light mode, and pure-black AMOLED collapse. All UI color resolves through `MaterialTheme.colorScheme` roles; the hex values below are the static fallback schemes and AMOLED overrides in `app/src/main/kotlin/com/znarfm/bing/ui/theme/Theme.kt`.
 
 ### Primary
 - **Microsoft Blue** (`#0061B0`): light fallback primary; drives buttons, icons, section accents, progress waves, and link-style supporting text. On-primary is white (`#FFFFFF`).
@@ -203,7 +203,7 @@ Palette character: adaptive Material 3 role scheme led by Microsoft Blue, with s
 Android native Compose layout, edge-to-edge with `enableEdgeToEdge()`, scaffold `innerPadding` + `consumeWindowInsets`, and `imePadding()` on scrollable/content surfaces. Values in frontmatter are px mirrors of Compose dp at baseline density.
 
 - **Compact width (< 600dp):** single column, `16dp` horizontal screen padding. Search tab stacks a `weight(1f)` WebView card above the controls card (`widthIn(max = 600dp)`), with `10dp` gap; `ShortNavigationBar` at bottom with Search and Config destinations.
-- **Expanded width (≥ 600dp) or short landscape (< 480dp height):** `NavigationRail` replaces bottom bar. Search tab switches to side-by-side: WebView `weight(1f)` plus a `340dp` scrollable controls column with `12dp` spacing. Short landscape with width ≥ 480dp also uses side-by-side.
+- **Expanded width (≥ 600dp) or short landscape (< 480dp height):** `NavigationRail` replaces bottom bar. Search tab switches to side-by-side when width ≥ 680dp or when short landscape height < 480dp and width ≥ 600dp: WebView `weight(1f)` plus a scrollable controls column (`42%` of width clamped to `280–340dp`) with `12dp` spacing. Narrower windows stack WebView above controls so the WebView keeps usable width.
 - **Config screen:** centered column capped at `600dp`, `16dp` horizontal and `12dp` top/bottom padding, `16dp` section spacing, segmented rows separated by `ListItemDefaults.SegmentedGap`.
 - **Login screen:** centered card capped at `480dp`, `24dp` outer padding, `28dp` card padding; WebView sign-in flow uses `16dp` horizontal padding.
 - **Touch targets:** 48dp minimum; switches are full-row clickable via `ConfigSwitchRow`; primary buttons are `52dp` tall full-width.
@@ -237,7 +237,7 @@ Rounded, generous corners from the Material 3 Expressive shape scale, plus expre
 
 ## Components
 
-**Primary Button.** Expressive morphing shape via `ButtonDefaults.shapes()`, `52dp` tall, full width in search/login flows, filled primary (`#0061B0` fallback) with on-primary content; bold title label (`titleSmall`/`titleMedium`). Loading/active switch swaps to error container for Cancel search. States: default filled primary, pressed morphing shape + Material ripple, disabled tonal reduction, destructive error fill.
+**Primary Button.** Expressive morphing shape via `ButtonDefaults.shapes()`, at least `52dp` tall (`heightIn`), full width in search/login flows, filled primary (`#0061B0` fallback) with on-primary content; bold title label (`titleSmall`/`titleMedium`) allowed to grow with font scale. Loading/active switch swaps to error container for Cancel search. States: default filled primary, pressed morphing shape + Material ripple, disabled tonal reduction, destructive error fill.
 
 **Destructive Actions.** Cancel search button, exit-app row/icon, and exit-confirm button use `colorScheme.error` / `onError`; exit row row text is also tinted error. Dialog confirm for exit uses filled error button; dismiss is a `TextButton` with expressive shapes.
 
@@ -255,7 +255,7 @@ Rounded, generous corners from the Material 3 Expressive shape scale, plus expre
 
 **Dialogs.** `AlertDialog` with `28dp` shape: Login reminder (title, body, 48dp checkbox row, "Got it"), Update available (release notes, wavy download progress + percentage, "Update now"/"Later"), Reminder time picker (`TimePicker`, 24h, "Save"/"Cancel"), Exit confirm (error-filled "Exit", "Cancel"). Titles bold `titleLarge`; confirms `Button` with `ButtonDefaults.shapes()`; dismisses `TextButton`.
 
-**AMOLED Screen-Off Overlay (Signature).** Full-screen `Color.Black` overlay during active searches when AMOLED + overlay enabled. Interaction: hold anywhere 1.5s (CircularWavyProgressIndicator ring, percentage, LockOpen icon) or double Back within 2s to dismiss; single Back shows toast hint. Backdrop uses `MaterialShapes.SoftBurst`, `132dp`, animated scale `0.8→1f` (`defaultSpatialSpec`) and alpha `0→1` (`fastEffectsSpec`). Semantic description states wake instructions. System bars hidden while overlay active.
+**AMOLED Screen-Off Overlay (Signature).** Full-screen `Color.Black` overlay during active searches when AMOLED + overlay enabled. Interaction: hold anywhere 1.5s (CircularWavyProgressIndicator ring, percentage, LockOpen icon), double tap via accessibility action, or double Back within 2s to dismiss; single Back shows an inline white-alpha hint for 2s. Backdrop uses `MaterialShapes.SoftBurst`, `132dp`, animated scale `0.8→1f` (`defaultSpatialSpec`) and alpha `0→1` (`fastEffectsSpec`). Semantic description states wake instructions and exposes a "Wake screen" click action. System bars hidden while overlay active.
 
 **Login Flow.** Pre-login card with Cookie9Sided lock avatar, "Sign in to Microsoft" title, supporting copy, 52dp filled Sign in button, "Skip for now" text button leading to confirm `AlertDialog`. WebView login screen has top app bar with FilledTonal back icon button, wavy loading bar, secondaryContainer info banner, `20dp` WebView card, and 52dp filled Continue button.
 
@@ -267,7 +267,7 @@ Rounded, generous corners from the Material 3 Expressive shape scale, plus expre
 - **Do** build UI from Material 3 Expressive components (`MaterialExpressiveTheme`, `MotionScheme.expressive()`, `ToggleButton` connected groups, `SegmentedListItem`, wavy progress, `ShortNavigationBar`/`NavigationRail`).
 - **Do** resolve colors through `MaterialTheme.colorScheme` roles and preserve dynamic color on API 31+ with the `#0061B0` fallback below API 31.
 - **Do** keep AMOLED mode at pure `#000000` floor with gray tonal containers (`#0A0A0A`–`#222222`).
-- **Do** use `52dp` height for primary buttons and at least `48dp` touch targets.
+- **Do** use at least `52dp` height (`heightIn`) for primary buttons so labels grow with font scale, and at least `48dp` touch targets.
 - **Do** force wavy progress `amplitude = { 1f }` (`wavelength = 20.dp`, `waveSpeed = 20.dp`) and use tabular numerals for all live numbers.
 - **Do** place row content inside a `Row(verticalAlignment = Alignment.CenterVertically)` with symmetric `contentPadding` for `SegmentedListItem` to avoid top alignment on wrapped text.
 - **Do** keep motion responsive to state (`defaultSpatialSpec` for spatial expansion/shrink, `fastEffectsSpec` for fades) and preserve predictive Back behavior.

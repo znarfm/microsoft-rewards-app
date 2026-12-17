@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +61,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.znarfm.bing.ui.components.ExpressiveWavyProgress
 import com.znarfm.bing.utils.configureRewardsWebView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val MICROSOFT_LOGIN_URL =
     "https://login.live.com/login.srf?wa=wsignin1.0&wp=MBI_SSL&wreply=https%3A%2F%2Fwww.bing.com%2F"
@@ -65,6 +72,7 @@ private const val MICROSOFT_LOGIN_URL =
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun LoginScreen(onLoggedIn: () -> Unit) {
+    val cookieScope = rememberCoroutineScope()
     var showWebView by remember { mutableStateOf(false) }
     var showSkipDialog by remember { mutableStateOf(false) }
     var loadingProgress by remember { mutableFloatStateOf(0f) }
@@ -214,7 +222,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                             shapes = ButtonDefaults.shapes(),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp)
+                                .heightIn(min = 52.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.Login,
@@ -247,6 +255,8 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding)
+                    .imePadding()
             ) {
                 if (isLoading) {
                     ExpressiveWavyProgress(
@@ -300,7 +310,13 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                                 webViewClient = object : WebViewClient() {
                                     override fun onPageFinished(view: WebView?, url: String?) {
                                         super.onPageFinished(view, url)
-                                        CookieManager.getInstance().flush()
+                                        val cookieManager = CookieManager.getInstance()
+                                        cookieScope.launch(Dispatchers.IO) {
+                                            try {
+                                                cookieManager.flush()
+                                            } catch (_: Throwable) {
+                                            }
+                                        }
                                         isLoading = false
                                     }
                                 }
@@ -324,13 +340,21 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                 ) {
                     Button(
                         onClick = {
-                            CookieManager.getInstance().flush()
-                            onLoggedIn()
+                            val cookieManager = CookieManager.getInstance()
+                            cookieScope.launch {
+                                withContext(Dispatchers.IO) {
+                                    try {
+                                        cookieManager.flush()
+                                    } catch (_: Throwable) {
+                                    }
+                                }
+                                onLoggedIn()
+                            }
                         },
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .heightIn(min = 52.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,

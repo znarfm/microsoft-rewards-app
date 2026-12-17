@@ -163,6 +163,24 @@ object NotificationHelper {
     ) {
         if (dismissedByUser) return
 
+        if (SearchForegroundService.isRunning) {
+            try {
+                val notification = buildPromotedSearchProgressNotification(
+                    context,
+                    current,
+                    total,
+                    remainingSeconds,
+                    precomputedPercent
+                )
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                if (manager != null) {
+                    manager.notify(PROGRESS_NOTIFICATION_ID, notification)
+                    return
+                }
+            } catch (_: Throwable) {
+            }
+        }
+
         try {
             SearchForegroundService.startOrUpdate(context, current, total, remainingSeconds, precomputedPercent)
         } catch (_: Throwable) {

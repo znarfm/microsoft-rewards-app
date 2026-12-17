@@ -4,6 +4,8 @@ import com.znarfm.bing.data.PreferencesRepository
 import com.znarfm.bing.data.WordGenerator
 import com.znarfm.bing.ui.SearchViewModel
 import com.znarfm.bing.ui.theme.AppThemeMode
+import com.znarfm.bing.ui.theme.isDarkTheme
+import com.znarfm.bing.ui.theme.resolveWindowBackgroundArgb
 import com.znarfm.bing.utils.InputValidators
 import com.znarfm.bing.utils.UpdateChecker
 import org.junit.Assert.assertEquals
@@ -477,10 +479,31 @@ class RewardsUnitTest {
     }
 
     @Test
+    fun `isDarkTheme resolves system, light, dark, and amoled modes`() {
+        assertFalse(isDarkTheme(AppThemeMode.SYSTEM, systemDark = false))
+        assertTrue(isDarkTheme(AppThemeMode.SYSTEM, systemDark = true))
+        assertFalse(isDarkTheme(AppThemeMode.LIGHT, systemDark = true))
+        assertTrue(isDarkTheme(AppThemeMode.DARK, systemDark = false))
+        assertTrue(isDarkTheme(AppThemeMode.AMOLED, systemDark = false))
+    }
+
+    @Test
+    fun `resolveWindowBackgroundArgb returns matching surface per theme`() {
+        assertEquals(0xFFF8F9FF.toInt(), resolveWindowBackgroundArgb(AppThemeMode.LIGHT, systemDark = true))
+        assertEquals(0xFFF8F9FF.toInt(), resolveWindowBackgroundArgb(AppThemeMode.SYSTEM, systemDark = false))
+        assertEquals(0xFF111318.toInt(), resolveWindowBackgroundArgb(AppThemeMode.DARK, systemDark = false))
+        assertEquals(0xFF111318.toInt(), resolveWindowBackgroundArgb(AppThemeMode.SYSTEM, systemDark = true))
+        assertEquals(0xFF000000.toInt(), resolveWindowBackgroundArgb(AppThemeMode.AMOLED, systemDark = false))
+    }
+
+    @Test
     fun `UpdateChecker parseLatestReleaseJson returns null on deeply nested JSON without StackOverflowError`() {
         val depth = 5000
         val deepArray = "[".repeat(depth) + "]".repeat(depth)
-        val payload = """{"extra":$deepArray,"tag_name":"v2.5.0","assets":[{"name":"app.apk","browser_download_url":"https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/app.apk"}]}"""
+        val assetUrl =
+            "https://github.com/znarfm/microsoft-rewards-app/releases/download/v2.5.0/app.apk"
+        val payload =
+            """{"extra":$deepArray,"tag_name":"v2.5.0","assets":[{"name":"app.apk","browser_download_url":"$assetUrl"}]}"""
 
         assertNull(
             UpdateChecker.parseLatestReleaseJson(
