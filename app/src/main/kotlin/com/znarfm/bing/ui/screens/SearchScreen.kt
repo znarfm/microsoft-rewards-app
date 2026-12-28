@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -122,6 +123,8 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
     val snackbarHostState = remember { SnackbarHostState() }
     val cookieFlushScope = rememberCoroutineScope()
     var canGoBackInWebView by remember { mutableStateOf(false) }
+    var pageLoadProgress by remember { mutableFloatStateOf(0f) }
+    var isPageLoading by remember { mutableStateOf(true) }
     var backProgress by remember { mutableFloatStateOf(0f) }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -153,11 +156,15 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                     super.onPageStarted(view, url, favicon)
                     mainFrameFailed = false
                     mainFrameErrorDesc = null
+                    isPageLoading = true
+                    pageLoadProgress = 0f
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     canGoBackInWebView = view?.canGoBack() == true
+                    isPageLoading = false
+                    pageLoadProgress = 1f
                     val cookieManager = CookieManager.getInstance()
                     cookieFlushScope.launch(Dispatchers.IO) {
                         try {
@@ -203,6 +210,12 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                 override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
                     super.doUpdateVisitedHistory(view, url, isReload)
                     canGoBackInWebView = view?.canGoBack() == true
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                    pageLoadProgress = (newProgress / 100f).coerceIn(0f, 1f)
+                    isPageLoading = newProgress < 100
                 }
             }
         }
@@ -411,6 +424,8 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                             uiState = uiState,
                             viewModel = viewModel,
                             persistentWebView = persistentWebView,
+                            isPageLoading = isPageLoading,
+                            pageLoadProgress = pageLoadProgress,
                             useSideBySide = useSideBySide,
                             controlsWidth = controlsWidth,
                             backProgress = backProgress,
@@ -524,6 +539,8 @@ private fun SearchTabContent(
     uiState: AppUiState,
     viewModel: SearchViewModel,
     persistentWebView: WebView,
+    isPageLoading: Boolean,
+    pageLoadProgress: Float,
     useSideBySide: Boolean,
     controlsWidth: Dp,
     onStartSearch: () -> Unit,
@@ -539,6 +556,8 @@ private fun SearchTabContent(
         ) {
             WebViewCard(
                 persistentWebView = persistentWebView,
+                isLoading = isPageLoading,
+                loadingProgress = pageLoadProgress,
                 backProgress = backProgress,
                 modifier = Modifier
                     .weight(1f)
@@ -564,6 +583,8 @@ private fun SearchTabContent(
         ) {
             WebViewCard(
                 persistentWebView = persistentWebView,
+                isLoading = isPageLoading,
+                loadingProgress = pageLoadProgress,
                 backProgress = backProgress,
                 modifier = Modifier
                     .weight(1f)
@@ -583,8 +604,15 @@ private fun SearchTabContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun WebViewCard(persistentWebView: WebView, backProgress: Float, modifier: Modifier = Modifier) {
+private fun WebViewCard(
+    persistentWebView: WebView,
+    isLoading: Boolean,
+    loadingProgress: Float,
+    backProgress: Float,
+    modifier: Modifier = Modifier
+) {
     Card(
         modifier = modifier.graphicsLayer {
             if (backProgress > 0f) {
@@ -598,13 +626,31 @@ private fun WebViewCard(persistentWebView: WebView, backProgress: Float, modifie
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         )
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = {
-                (persistentWebView.parent as? ViewGroup)?.removeView(persistentWebView)
-                persistentWebView
+        Box(modifier = Modifier.fillMaxSize()) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = {
+                    (persistentWebView.parent as? ViewGroup)?.removeView(persistentWebView)
+                    persistentWebView
+                }
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = isLoading,
+                enter = fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+            ) {
+                ExpressiveWavyProgress(
+                    progress = loadingProgress,
+                    indeterminate = loadingProgress <= 0.05f,
+                    contentDescription = "Loading webpage",
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-        )
+        }
     }
 }
 
