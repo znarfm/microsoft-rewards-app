@@ -535,6 +535,7 @@ class RewardsUnitTest {
         assertTrue(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1))
         assertTrue(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1, canScrollUp = false))
         assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1, canScrollUp = true))
+        assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1, innerCanScrollUp = true))
         assertFalse(ptr.canStartPull(scrollY = 1, isEnabled = true, pointerCount = 1))
         assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = false, pointerCount = 1))
         assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 2))
@@ -546,95 +547,83 @@ class RewardsUnitTest {
     }
 
     @Test
-    fun `WebViewPullToRefresh isTopOverscroll requires touch upward drag at top`() {
-        val ptr = com.znarfm.bing.utils.WebViewPullToRefresh
-        assertTrue(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = -12, scrollY = 0))
-        assertTrue(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 5, deltaY = -12, scrollY = 0))
-        assertFalse(ptr.isTopOverscroll(isTouchEvent = false, deltaX = 0, deltaY = -12, scrollY = 0))
-        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = 12, scrollY = 0))
-        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = 0, scrollY = 0))
-        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = -12, scrollY = 1))
-        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 20, deltaY = -12, scrollY = 0))
-    }
-
-    @Test
-    fun `WebViewPullToRefresh shouldEngagePull requires overscroll and vertical drag`() {
+    fun `WebViewPullToRefresh shouldEngagePull requires top of root and inner containers plus vertical drag`() {
         val ptr = com.znarfm.bing.utils.WebViewPullToRefresh
         assertTrue(
             ptr.shouldEngagePull(
                 canPullFromTop = true,
-                hasTopOverscroll = true,
                 canScrollUp = false,
+                innerCanScrollUp = false,
                 scrollY = 0,
                 dy = 40f,
                 dx = 5f,
-                touchSlop = 16f
-            )
-        )
-        assertFalse(
-            ptr.shouldEngagePull(
-                canPullFromTop = true,
-                hasTopOverscroll = false,
-                canScrollUp = false,
-                scrollY = 0,
-                dy = 40f,
-                dx = 5f,
-                touchSlop = 16f
+                pullSlop = 24f
             )
         )
         assertFalse(
             ptr.shouldEngagePull(
                 canPullFromTop = false,
-                hasTopOverscroll = true,
                 canScrollUp = false,
+                innerCanScrollUp = false,
                 scrollY = 0,
                 dy = 40f,
                 dx = 5f,
-                touchSlop = 16f
+                pullSlop = 24f
             )
         )
         assertFalse(
             ptr.shouldEngagePull(
                 canPullFromTop = true,
-                hasTopOverscroll = true,
                 canScrollUp = true,
+                innerCanScrollUp = false,
                 scrollY = 0,
                 dy = 40f,
                 dx = 5f,
-                touchSlop = 16f
+                pullSlop = 24f
             )
         )
         assertFalse(
             ptr.shouldEngagePull(
                 canPullFromTop = true,
-                hasTopOverscroll = true,
                 canScrollUp = false,
+                innerCanScrollUp = true,
+                scrollY = 0,
+                dy = 40f,
+                dx = 5f,
+                pullSlop = 24f
+            )
+        )
+        assertFalse(
+            ptr.shouldEngagePull(
+                canPullFromTop = true,
+                canScrollUp = false,
+                innerCanScrollUp = false,
                 scrollY = 10,
                 dy = 40f,
                 dx = 5f,
-                touchSlop = 16f
+                pullSlop = 24f
             )
         )
         assertFalse(
             ptr.shouldEngagePull(
                 canPullFromTop = true,
-                hasTopOverscroll = true,
                 canScrollUp = false,
+                innerCanScrollUp = false,
                 scrollY = 0,
-                dy = 16f,
+                dy = 24f,
                 dx = 5f,
-                touchSlop = 16f
+                pullSlop = 24f
             )
         )
         assertFalse(
             ptr.shouldEngagePull(
                 canPullFromTop = true,
-                hasTopOverscroll = true,
                 canScrollUp = false,
+                innerCanScrollUp = false,
                 scrollY = 0,
                 dy = 40f,
-                dx = 30f,
-                touchSlop = 16f
+                dx = 25f,
+                pullSlop = 24f
             )
         )
     }
