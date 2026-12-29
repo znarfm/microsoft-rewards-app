@@ -424,8 +424,6 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                             uiState = uiState,
                             viewModel = viewModel,
                             persistentWebView = persistentWebView,
-                            isPageLoading = isPageLoading,
-                            pageLoadProgress = pageLoadProgress,
                             useSideBySide = useSideBySide,
                             controlsWidth = controlsWidth,
                             backProgress = backProgress,
@@ -447,6 +445,22 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                                 onExitApp = onExitApp
                             )
                         }
+                    }
+
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = uiState.selectedTab == 0 && isPageLoading,
+                        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
+                        exit = fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                    ) {
+                        ExpressiveWavyProgress(
+                            progress = pageLoadProgress,
+                            indeterminate = pageLoadProgress <= 0.05f,
+                            contentDescription = "Loading webpage",
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
@@ -539,8 +553,6 @@ private fun SearchTabContent(
     uiState: AppUiState,
     viewModel: SearchViewModel,
     persistentWebView: WebView,
-    isPageLoading: Boolean,
-    pageLoadProgress: Float,
     useSideBySide: Boolean,
     controlsWidth: Dp,
     onStartSearch: () -> Unit,
@@ -556,8 +568,6 @@ private fun SearchTabContent(
         ) {
             WebViewCard(
                 persistentWebView = persistentWebView,
-                isLoading = isPageLoading,
-                loadingProgress = pageLoadProgress,
                 backProgress = backProgress,
                 modifier = Modifier
                     .weight(1f)
@@ -583,8 +593,6 @@ private fun SearchTabContent(
         ) {
             WebViewCard(
                 persistentWebView = persistentWebView,
-                isLoading = isPageLoading,
-                loadingProgress = pageLoadProgress,
                 backProgress = backProgress,
                 modifier = Modifier
                     .weight(1f)
@@ -604,12 +612,9 @@ private fun SearchTabContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WebViewCard(
     persistentWebView: WebView,
-    isLoading: Boolean,
-    loadingProgress: Float,
     backProgress: Float,
     modifier: Modifier = Modifier
 ) {
@@ -634,22 +639,6 @@ private fun WebViewCard(
                     persistentWebView
                 }
             )
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isLoading,
-                enter = fadeIn(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
-                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            ) {
-                ExpressiveWavyProgress(
-                    progress = loadingProgress,
-                    indeterminate = loadingProgress <= 0.05f,
-                    contentDescription = "Loading webpage",
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
         }
     }
 }
