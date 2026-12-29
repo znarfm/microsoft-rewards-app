@@ -19,10 +19,23 @@ object UpdateChecker {
 
     private const val GITHUB_LATEST_RELEASE_URL =
         "https://api.github.com/repos/znarfm/microsoft-rewards-app/releases/latest"
+    private const val GITHUB_RELEASES_LIST_URL =
+        "https://api.github.com/repos/znarfm/microsoft-rewards-app/releases?per_page=30"
     private const val USER_AGENT = "com.znarfm.bing"
     private const val TIMEOUT_MS = 10_000
     private const val BUFFER_SIZE = 8192
     private const val MAX_JSON_DEPTH = 64
+
+    private val FULL_CHANGELOG_REGEX = Regex("""^\s*\*\*Full Changelog\*\*\s*:.*$""", RegexOption.IGNORE_CASE)
+    private val WHATS_CHANGED_HEADER_REGEX = Regex("""^\s*#{1,3}\s*What's Changed\s*$""", RegexOption.IGNORE_CASE)
+    private val PR_BULLET_REGEX = Regex(
+        """^(\s*[-*]\s+)(.+?)(?:\s+by\s+@\S+)?\s+in\s+(https://github\.com/[^\s)]+/pull/(\d+))\s*$"""
+    )
+
+    data class ReleaseNotesEntry(
+        val tagName: String,
+        val body: String
+    )
 
     data class ReleaseInfo(
         val tagName: String,
@@ -30,7 +43,8 @@ object UpdateChecker {
         val releaseNotes: String,
         val htmlUrl: String,
         val downloadUrl: String,
-        val assetName: String
+        val assetName: String,
+        val changelogEntries: List<ReleaseNotesEntry> = emptyList()
     )
 
     fun isTrustedHttpsUrl(urlStr: String): Boolean {
@@ -57,19 +71,20 @@ object UpdateChecker {
         }
     }
 
-    fun isNewerVersion(currentVersion: String, latestTagOrVersion: String): Boolean {
-        val currParts = parseVersionParts(currentVersion)
-        val latestParts = parseVersionParts(latestTagOrVersion)
-
-        val maxLen = maxOf(currParts.size, latestParts.size)
+    fun compareVersions(left: String, right: String): Int {
+        val leftParts = parseVersionParts(left)
+        val rightParts = parseVersionParts(right)
+        val maxLen = maxOf(leftParts.size, rightParts.size)
         for (i in 0 until maxLen) {
-            val curr = currParts.getOrElse(i) { 0 }
-            val latest = latestParts.getOrElse(i) { 0 }
-            if (latest > curr) return true
-            if (latest < curr) return false
+            val l = leftParts.getOrElse(i) { 0 }
+            val r = rightParts.getOrElse(i) { 0 }
+            if (l != r) return l.compareTo(r)
         }
-        return false
+        return 0
     }
+
+    fun isNewerVersion(currentVersion: String, latestTagOrVersion: String): Boolean =
+        compareVersions(latestTagOrVersion, currentVersion) > 0
 
     private fun parseVersionParts(versionStr: String): List<Int> {
         val clean = versionStr.trim()
@@ -80,6 +95,45 @@ object UpdateChecker {
 
         return clean.split(".")
             .mapNotNull { it.toIntOrNull() }
+    }
+
+    fun cleanupReleaseNotes(rawBody: String): String {
+        if (rawBody.isBlank()) return ""
+        val cleanedLines = rawBody
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
+            .lines()
+            .mapNotNull { line ->
+                when {
+                    FULL_CHANGELOG_REGEX.matches(line) -> null
+                    WHATS_CHANGED_HEADER_REGEX.matches(line) -> null
+                    else -> {
+                        val prMatch = PR_BULLET_REGEX.matchEntire(line)
+                        if (prMatch != null) {
+                            val bullet = prMatch.groupValues[1]
+                            val desc = prMatch.groupValues[2].trim()
+                            val url = prMatch.groupValues[3]
+                            val prNum = prMatch.groupValues[4]
+                            "$bullet$desc ([#$prNum]($url))"
+                        } else {
+                            line.trimEnd()
+                        }
+                    }
+                }
+            }
+
+        val result = mutableListOf<String>()
+        var lastWasBlank = true
+        for (line in cleanedLines) {
+            val isBlank = line.isBlank()
+            if (isBlank && lastWasBlank) continue
+            result.add(line)
+            lastWasBlank = isBlank
+        }
+        while (result.isNotEmpty() && result.last().isBlank()) {
+            result.removeAt(result.lastIndex)
+        }
+        return result.joinToString("\n")
     }
 
     fun selectBestApkAsset(assets: List<Pair<String, String>>, supportedAbis: List<String>): Pair<String, String>? {
@@ -97,15 +151,9 @@ object UpdateChecker {
         return apkAssets.firstOrNull()
     }
 
-    fun parseLatestReleaseJson(jsonStr: String, currentVersion: String, supportedAbis: List<String>): ReleaseInfo? {
-        val root = JsonParser(jsonStr).parseValue() as? Map<*, *> ?: return null
-        val tagName = root["tag_name"] as? String ?: return null
-        if (!isNewerVersion(currentVersion, tagName)) return null
-        val htmlUrl = root["html_url"] as? String ?: ""
-        val body = root["body"] as? String ?: ""
-
+    private fun extractAssets(root: Map<*, *>): List<Pair<String, String>> {
         val assetsRaw = root["assets"] as? List<*> ?: emptyList<Any?>()
-        val assets = assetsRaw.mapNotNull { entry ->
+        return assetsRaw.mapNotNull { entry ->
             val obj = entry as? Map<*, *> ?: return@mapNotNull null
             val name = obj["name"] as? String
             val downloadUrl = obj["browser_download_url"] as? String
@@ -115,17 +163,76 @@ object UpdateChecker {
                 null
             }
         }
+    }
 
-        val selectedAsset = selectBestApkAsset(assets, supportedAbis) ?: return null
+    fun parseLatestReleaseJson(jsonStr: String, currentVersion: String, supportedAbis: List<String>): ReleaseInfo? {
+        val root = JsonParser(jsonStr).parseValue() as? Map<*, *> ?: return null
+        val tagName = root["tag_name"] as? String ?: return null
+        if (!isNewerVersion(currentVersion, tagName)) return null
+        val htmlUrl = root["html_url"] as? String ?: ""
+        val cleanedBody = cleanupReleaseNotes(root["body"] as? String ?: "")
+
+        val selectedAsset = selectBestApkAsset(extractAssets(root), supportedAbis) ?: return null
         val versionName = tagName.removePrefix("v").removePrefix("V")
 
         return ReleaseInfo(
             tagName = tagName,
             versionName = versionName,
-            releaseNotes = body,
+            releaseNotes = cleanedBody,
             htmlUrl = htmlUrl,
             downloadUrl = selectedAsset.second,
-            assetName = selectedAsset.first
+            assetName = selectedAsset.first,
+            changelogEntries = listOf(ReleaseNotesEntry(tagName = tagName, body = cleanedBody))
+        )
+    }
+
+    fun parseReleasesListJson(jsonStr: String, currentVersion: String, supportedAbis: List<String>): ReleaseInfo? {
+        val items = JsonParser(jsonStr).parseValue() as? List<*> ?: return null
+        val qualifying = items.mapNotNull { item ->
+            val obj = item as? Map<*, *> ?: return@mapNotNull null
+            val isDraft = obj["draft"] as? Boolean ?: false
+            val isPrerelease = obj["prerelease"] as? Boolean ?: false
+            val tagName = (obj["tag_name"] as? String)?.trim().orEmpty()
+            if (isDraft || isPrerelease || tagName.isEmpty()) return@mapNotNull null
+            if (!isNewerVersion(currentVersion, tagName)) return@mapNotNull null
+            obj
+        }.sortedWith { a, b ->
+            val aTag = a["tag_name"] as String
+            val bTag = b["tag_name"] as String
+            compareVersions(bTag, aTag)
+        }
+
+        if (qualifying.isEmpty()) return null
+
+        val target = qualifying.firstOrNull { obj ->
+            selectBestApkAsset(extractAssets(obj), supportedAbis) != null
+        } ?: return null
+
+        val targetTag = target["tag_name"] as String
+        val selectedAsset = selectBestApkAsset(extractAssets(target), supportedAbis) ?: return null
+        val htmlUrl = target["html_url"] as? String ?: ""
+        val targetCleanedBody = cleanupReleaseNotes(target["body"] as? String ?: "")
+        val versionName = targetTag.removePrefix("v").removePrefix("V")
+
+        val changelogEntries = qualifying
+            .filter { obj ->
+                compareVersions(obj["tag_name"] as String, targetTag) <= 0
+            }
+            .map { obj ->
+                ReleaseNotesEntry(
+                    tagName = (obj["tag_name"] as String).trim(),
+                    body = cleanupReleaseNotes(obj["body"] as? String ?: "")
+                )
+            }
+
+        return ReleaseInfo(
+            tagName = targetTag,
+            versionName = versionName,
+            releaseNotes = targetCleanedBody,
+            htmlUrl = htmlUrl,
+            downloadUrl = selectedAsset.second,
+            assetName = selectedAsset.first,
+            changelogEntries = changelogEntries
         )
     }
 
@@ -313,31 +420,41 @@ object UpdateChecker {
         }
     }
 
+    private fun httpGet(urlStr: String): String {
+        val url = URL(urlStr)
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = TIMEOUT_MS
+            readTimeout = TIMEOUT_MS
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("User-Agent", USER_AGENT)
+            instanceFollowRedirects = true
+        }
+        return try {
+            val responseCode = connection.responseCode
+            if (responseCode !in 200..299) {
+                val err = connection.errorStream?.bufferedReader()?.use { it.readText() }
+                throw IllegalStateException("GitHub API HTTP $responseCode: $err")
+            }
+            connection.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     suspend fun fetchLatestRelease(currentVersion: String = BuildConfig.VERSION_NAME): Result<ReleaseInfo?> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val url = URL(GITHUB_LATEST_RELEASE_URL)
-                val connection = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = TIMEOUT_MS
-                    readTimeout = TIMEOUT_MS
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", USER_AGENT)
-                    instanceFollowRedirects = true
+                val abis = Build.SUPPORTED_ABIS.toList()
+                val listResult = runCatching {
+                    val listJson = httpGet(GITHUB_RELEASES_LIST_URL)
+                    parseReleasesListJson(listJson, currentVersion, abis)
                 }
-
-                try {
-                    val responseCode = connection.responseCode
-                    if (responseCode !in 200..299) {
-                        val err = connection.errorStream?.bufferedReader()?.use { it.readText() }
-                        throw IllegalStateException("GitHub API HTTP $responseCode: $err")
-                    }
-
-                    val jsonResponse = connection.inputStream.bufferedReader().use { it.readText() }
-                    val abis = Build.SUPPORTED_ABIS.toList()
-                    parseLatestReleaseJson(jsonResponse, currentVersion, abis)
-                } finally {
-                    connection.disconnect()
+                if (listResult.isSuccess) {
+                    listResult.getOrNull()
+                } else {
+                    val latestJson = httpGet(GITHUB_LATEST_RELEASE_URL)
+                    parseLatestReleaseJson(latestJson, currentVersion, abis)
                 }
             }
         }

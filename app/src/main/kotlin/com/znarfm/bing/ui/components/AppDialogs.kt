@@ -1,11 +1,13 @@
 package com.znarfm.bing.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -17,7 +19,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -32,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.znarfm.bing.BuildConfig
 import com.znarfm.bing.utils.UpdateChecker
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -95,8 +100,30 @@ fun UpdateAvailableDialog(
     isDownloading: Boolean,
     downloadProgress: Float,
     onConfirm: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    currentVersion: String = BuildConfig.VERSION_NAME
 ) {
+    val entries = remember(release) {
+        release.changelogEntries.ifEmpty {
+            listOf(
+                UpdateChecker.ReleaseNotesEntry(
+                    tagName = release.tagName,
+                    body = release.releaseNotes
+                )
+            )
+        }
+    }
+    val currentDisplay = remember(currentVersion) {
+        "v${currentVersion.trim().removePrefix("v").removePrefix("V")}"
+    }
+    val summaryText = remember(currentDisplay, release.tagName, entries.size) {
+        if (entries.size > 1) {
+            "$currentDisplay → ${release.tagName} · ${entries.size} versions"
+        } else {
+            "$currentDisplay → ${release.tagName}"
+        }
+    }
+
     AlertDialog(
         onDismissRequest = {
             if (!isDownloading) {
@@ -105,18 +132,74 @@ fun UpdateAvailableDialog(
         },
         shape = RoundedCornerShape(28.dp),
         title = {
-            Text(
-                text = "Update available (${release.tagName})",
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Update available",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                )
+                Text(
+                    text = summaryText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text(
-                    text = release.releaseNotes.ifBlank {
-                        "A new version of Bing Rewards Automator is ready to install."
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    entries.forEachIndexed { index, entry ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = if (index == 0) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHighest
+                                }
+                            ) {
+                                Text(
+                                    text = if (index == 0) "${entry.tagName} · Latest" else entry.tagName,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = if (index == 0) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                            if (entry.body.isBlank()) {
+                                Text(
+                                    text = if (entries.size == 1) {
+                                        "A new version of Bing Rewards Automator is ready to install."
+                                    } else {
+                                        "No release notes provided."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                MarkdownText(markdown = entry.body)
+                            }
+                        }
                     }
-                )
+                }
                 if (isDownloading) {
                     Spacer(modifier = Modifier.height(16.dp))
                     ExpressiveWavyProgress(
