@@ -22,7 +22,7 @@ A pure Native Android app built with **Kotlin** and **Jetpack Compose (Material 
 ## Features
 
 - **Automated Bing searches** - configurable count (`1..50`) and randomized delay between queries with live countdown and cancel support
-- **Material 3 Expressive UI** - `MaterialExpressiveTheme` (`MotionScheme.expressive()`), connected `ToggleButton` groups, `SegmentedListItem` cards, squiggly `LinearWavyProgressIndicator` & `CircularWavyProgressIndicator`, and `ShortNavigationBar`
+- **Material 3 Expressive UI** - `MaterialExpressiveTheme` (`MotionScheme.expressive()`), connected `ToggleButton` groups, `SegmentedListItem` cards, squiggly `LinearWavyProgressIndicator` & `CircularWavyProgressIndicator`, `ShortNavigationBar`, and pull-to-refresh on the embedded Bing `WebView` (guarded while a search run is active)
 - **Vector Adaptive & Material You Monochrome Icon** - vector adaptive launcher icon (`drawable/ic_launcher_foreground.xml`, `ic_launcher_background.xml`, `roundIcon`) with themed Material You monochrome dynamic tinting on Android 13+ (`drawable/ic_launcher_monochrome.xml`)
 - **In-App Self-Updater** - checks GitHub Releases for new updates (`utils/UpdateChecker.kt`), configurable auto-check on launch and manual check in ConfigScreen, ABI-aware APK download, and seamless install via `FileProvider`
 - **Android 16 Live Updates (Promoted Ongoing Notifications)** - `POST_PROMOTED_NOTIFICATIONS`, `Notification.ProgressStyle`, status-bar chip `shortCriticalText` (`x/y`), `Stop` action button, and swipe-dismiss guard when running in background
