@@ -28,6 +28,7 @@ A pure Native Android app built with **Kotlin** and **Jetpack Compose (Material 
 - **Android 16 Live Updates (Promoted Ongoing Notifications)** - `POST_PROMOTED_NOTIFICATIONS`, `Notification.ProgressStyle`, status-bar chip `shortCriticalText` (`x/y`), `Stop` action button, and swipe-dismiss guard when running in background
 - **Material You dynamic color** - dynamic wallpaper palette on Android 12+ (`API 31+`) with Microsoft Blue (`#0061B0`) seed fallback
 - **Pure-black AMOLED theme & simulated screen off** - `AMOLED` mode blacks out all surfaces (`#000000`) and optionally covers the display in sticky immersive black during active searches (1.5s hold-to-wake ring or double-back to wake)
+- **Toggleable WebView dark mode** - syncs embedded Bing & Microsoft sign-in pages with the active dark/AMOLED app theme (API 29+ force dark / API 33+ algorithmic darkening), toggleable in Config
 - **Daily streak tracking & haptics** - tracks current and best daily completion streaks with celebratory completion haptics
 - **Data Saver, Dim Screen & Proximity Screen Off** - blocks WebView network images/media for lighter searches, optionally keeps screen awake, dims backlight to minimum, or turns display off via proximity sensor when face-down/in pocket during active runs
 - **Daily reminders** - `WorkManager` smart daily notifications that skip when searches are already completed today

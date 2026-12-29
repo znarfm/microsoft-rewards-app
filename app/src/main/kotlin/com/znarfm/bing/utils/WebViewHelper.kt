@@ -1,13 +1,39 @@
 package com.znarfm.bing.utils
 
 import android.annotation.SuppressLint
+import android.os.Build
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.WebSettings
 import android.webkit.WebView
 import com.znarfm.bing.ui.SearchViewModel
+import com.znarfm.bing.ui.theme.AppThemeMode
+import com.znarfm.bing.ui.theme.isDarkTheme
 import kotlin.math.abs
+
+private const val WEBVIEW_LIGHT_BG_ARGB: Int = 0xFFFFFFFF.toInt()
+private const val WEBVIEW_DARK_BG_ARGB: Int = 0xFF111318.toInt()
+private const val WEBVIEW_AMOLED_BG_ARGB: Int = 0xFF000000.toInt()
+
+/**
+ * Pure, JVM-testable helper determining whether WebView darkening should be active.
+ */
+fun shouldUseWebViewDarkMode(
+    webViewDarkMode: Boolean,
+    themeMode: AppThemeMode,
+    systemDark: Boolean
+): Boolean = webViewDarkMode && isDarkTheme(themeMode, systemDark)
+
+/**
+ * Pure, JVM-testable helper resolving the WebView background color to avoid load flashes.
+ */
+fun resolveWebViewBackgroundArgb(useDarkWebView: Boolean, themeMode: AppThemeMode): Int = when {
+    !useDarkWebView -> WEBVIEW_LIGHT_BG_ARGB
+    themeMode == AppThemeMode.AMOLED -> WEBVIEW_AMOLED_BG_ARGB
+    else -> WEBVIEW_DARK_BG_ARGB
+}
 
 /**
  * Pure, JVM-testable math and guards for WebView pull-to-refresh gestures.
@@ -41,6 +67,23 @@ fun WebView.configureRewardsWebView() {
     settings.domStorageEnabled = true
     settings.allowFileAccess = false
     settings.allowContentAccess = false
+}
+
+/**
+ * Applies algorithmic darkening (API 33+) or force dark (API 29..32) and matching background color.
+ */
+fun WebView.applyWebViewDarkMode(useDarkWebView: Boolean, themeMode: AppThemeMode) {
+    setBackgroundColor(resolveWebViewBackgroundArgb(useDarkWebView, themeMode))
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        settings.isAlgorithmicDarkeningAllowed = useDarkWebView
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        @Suppress("DEPRECATION")
+        settings.forceDark = if (useDarkWebView) {
+            WebSettings.FORCE_DARK_ON
+        } else {
+            WebSettings.FORCE_DARK_OFF
+        }
+    }
 }
 
 /**

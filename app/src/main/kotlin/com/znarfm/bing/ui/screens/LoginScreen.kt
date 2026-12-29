@@ -9,6 +9,7 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +65,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.znarfm.bing.ui.components.ExpressiveWavyProgress
+import com.znarfm.bing.ui.theme.AppThemeMode
+import com.znarfm.bing.utils.applyWebViewDarkMode
 import com.znarfm.bing.utils.configureRewardsWebView
+import com.znarfm.bing.utils.shouldUseWebViewDarkMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,13 +79,27 @@ private const val MICROSOFT_LOGIN_URL =
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun LoginScreen(onLoggedIn: () -> Unit) {
+fun LoginScreen(
+    themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    webViewDarkMode: Boolean = true,
+    onLoggedIn: () -> Unit
+) {
     val cookieScope = rememberCoroutineScope()
+    val systemDark = isSystemInDarkTheme()
+    val useDarkWebView = shouldUseWebViewDarkMode(
+        webViewDarkMode = webViewDarkMode,
+        themeMode = themeMode,
+        systemDark = systemDark
+    )
     var showWebView by remember { mutableStateOf(false) }
     var showSkipDialog by remember { mutableStateOf(false) }
     var loadingProgress by remember { mutableFloatStateOf(0f) }
     var isLoading by remember { mutableStateOf(true) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+
+    LaunchedEffect(webViewRef, useDarkWebView, themeMode) {
+        webViewRef?.applyWebViewDarkMode(useDarkWebView, themeMode)
+    }
 
     PredictiveBackHandler(enabled = showWebView) { progress ->
         try {
@@ -300,6 +319,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                             factory = { ctx ->
                                 WebView(ctx).apply {
                                     configureRewardsWebView()
+                                    applyWebViewDarkMode(useDarkWebView, themeMode)
                                     webViewClient = object : WebViewClient() {
                                         override fun onPageStarted(
                                             view: WebView?,

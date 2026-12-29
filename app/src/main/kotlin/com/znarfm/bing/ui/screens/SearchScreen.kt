@@ -21,6 +21,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -111,8 +112,10 @@ import com.znarfm.bing.ui.components.ExpressiveWavyProgress
 import com.znarfm.bing.ui.components.LoginReminderDialog
 import com.znarfm.bing.ui.components.UpdateAvailableDialog
 import com.znarfm.bing.ui.theme.AppThemeMode
+import com.znarfm.bing.utils.applyWebViewDarkMode
 import com.znarfm.bing.utils.attachPullToRefreshTouchBridge
 import com.znarfm.bing.utils.configureRewardsWebView
+import com.znarfm.bing.utils.shouldUseWebViewDarkMode
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -127,6 +130,12 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val cookieFlushScope = rememberCoroutineScope()
+    val systemDark = isSystemInDarkTheme()
+    val useDarkWebView = shouldUseWebViewDarkMode(
+        webViewDarkMode = uiState.webViewDarkMode,
+        themeMode = uiState.themeMode,
+        systemDark = systemDark
+    )
     var canGoBackInWebView by remember { mutableStateOf(false) }
     var pageLoadProgress by remember { mutableFloatStateOf(0f) }
     var isPageLoading by remember { mutableStateOf(true) }
@@ -154,6 +163,7 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
 
         WebView(context).apply {
             configureRewardsWebView()
+            applyWebViewDarkMode(useDarkWebView, uiState.themeMode)
             settings.mediaPlaybackRequiresUserGesture = true
             settings.blockNetworkImage = uiState.dataSaver
             webViewClient = object : WebViewClient() {
@@ -232,6 +242,10 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
 
     LaunchedEffect(uiState.dataSaver) {
         persistentWebView.settings.blockNetworkImage = uiState.dataSaver
+    }
+
+    LaunchedEffect(useDarkWebView, uiState.themeMode) {
+        persistentWebView.applyWebViewDarkMode(useDarkWebView, uiState.themeMode)
     }
 
     LaunchedEffect(viewModel) {
