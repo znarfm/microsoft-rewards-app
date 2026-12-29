@@ -112,7 +112,7 @@ import com.znarfm.bing.ui.components.ExpressiveWavyProgress
 import com.znarfm.bing.ui.components.LoginReminderDialog
 import com.znarfm.bing.ui.components.UpdateAvailableDialog
 import com.znarfm.bing.ui.theme.AppThemeMode
-import com.znarfm.bing.utils.PullToRefreshWebView
+import com.znarfm.bing.utils.WebViewScrollBridge
 import com.znarfm.bing.utils.applyWebViewDarkMode
 import com.znarfm.bing.utils.attachPullToRefreshTouchBridge
 import com.znarfm.bing.utils.configureRewardsWebView
@@ -157,21 +157,25 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
         }
     }
 
+    val scrollBridge = remember { WebViewScrollBridge() }
+
     // Persistent WebView kept alive across tab switches
     val persistentWebView = remember {
         var mainFrameFailed = false
         var mainFrameErrorDesc: String? = null
 
-        PullToRefreshWebView(context).apply {
+        WebView(context).apply {
             configureRewardsWebView()
             applyWebViewDarkMode(useDarkWebView, uiState.themeMode)
             settings.mediaPlaybackRequiresUserGesture = true
             settings.blockNetworkImage = uiState.dataSaver
+            addJavascriptInterface(scrollBridge, WebViewScrollBridge.JS_NAME)
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                     super.onPageStarted(view, url, favicon)
                     mainFrameFailed = false
                     mainFrameErrorDesc = null
+                    scrollBridge.canScrollUp = false
                     isPageLoading = true
                     pageLoadProgress = 0f
                 }
@@ -181,6 +185,7 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                     canGoBackInWebView = view?.canGoBack() == true
                     isPageLoading = false
                     pageLoadProgress = 1f
+                    view?.evaluateJavascript(WebViewScrollBridge.SCROLL_PROBE_JS, null)
                     val cookieManager = CookieManager.getInstance()
                     cookieFlushScope.launch(Dispatchers.IO) {
                         try {
@@ -444,6 +449,7 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                             uiState = uiState,
                             viewModel = viewModel,
                             persistentWebView = persistentWebView,
+                            scrollBridge = scrollBridge,
                             isSearching = isSearching,
                             isPageLoading = isPageLoading,
                             useSideBySide = useSideBySide,
@@ -575,6 +581,7 @@ private fun SearchTabContent(
     uiState: AppUiState,
     viewModel: SearchViewModel,
     persistentWebView: WebView,
+    scrollBridge: WebViewScrollBridge,
     isSearching: Boolean,
     isPageLoading: Boolean,
     useSideBySide: Boolean,
@@ -595,6 +602,7 @@ private fun SearchTabContent(
                 isSearching = isSearching,
                 isPageLoading = isPageLoading,
                 backProgress = backProgress,
+                isInnerScrollUp = { scrollBridge.canScrollUp },
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -622,6 +630,7 @@ private fun SearchTabContent(
                 isSearching = isSearching,
                 isPageLoading = isPageLoading,
                 backProgress = backProgress,
+                isInnerScrollUp = { scrollBridge.canScrollUp },
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -647,12 +656,14 @@ private fun WebViewCard(
     isSearching: Boolean,
     isPageLoading: Boolean,
     backProgress: Float,
+    isInnerScrollUp: () -> Boolean,
     modifier: Modifier = Modifier
 ) {
     val pullToRefreshState = rememberPullToRefreshState()
     var isRefreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val currentIsSearching by rememberUpdatedState(isSearching)
+    val currentIsInnerScrollUp by rememberUpdatedState(isInnerScrollUp)
     val thresholdPx = with(LocalDensity.current) {
         PullToRefreshDefaults.PositionalThreshold.toPx()
     }
@@ -661,6 +672,7 @@ private fun WebViewCard(
         persistentWebView.attachPullToRefreshTouchBridge(
             thresholdPx = thresholdPx,
             isEnabled = { !currentIsSearching },
+            isInnerScrollUp = { currentIsInnerScrollUp() },
             onPullFraction = { fraction ->
                 scope.launch { pullToRefreshState.snapTo(fraction) }
             },
@@ -675,7 +687,6 @@ private fun WebViewCard(
             }
         )
         onDispose {
-            (persistentWebView as? PullToRefreshWebView)?.onTopOverscroll = null
             persistentWebView.setOnTouchListener(null)
         }
     }

@@ -21,3 +21,9 @@
 -keep class * implements androidx.startup.Initializer {
     <init>();
 }
+
+# Keep WebView pull-to-refresh JS scroll bridge methods under R8
+-keepattributes JavascriptInterface
+-keepclassmembers class com.znarfm.bing.utils.WebViewScrollBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}

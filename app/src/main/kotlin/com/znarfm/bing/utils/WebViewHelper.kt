@@ -1,12 +1,12 @@
 package com.znarfm.bing.utils
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.os.Build
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebView
 import com.znarfm.bing.ui.SearchViewModel
@@ -52,31 +52,25 @@ object WebViewPullToRefresh {
         scrollY: Int,
         isEnabled: Boolean,
         pointerCount: Int,
-        canScrollUp: Boolean = false
-    ): Boolean = isEnabled && scrollY <= 0 && !canScrollUp && pointerCount == 1
-
-    fun isTopOverscroll(
-        isTouchEvent: Boolean,
-        deltaX: Int,
-        deltaY: Int,
-        scrollY: Int
-    ): Boolean = isTouchEvent && deltaY < 0 && scrollY <= 0 && abs(deltaY) >= abs(deltaX)
+        canScrollUp: Boolean = false,
+        innerCanScrollUp: Boolean = false
+    ): Boolean = isEnabled && scrollY <= 0 && !canScrollUp && !innerCanScrollUp && pointerCount == 1
 
     fun shouldEngagePull(
         canPullFromTop: Boolean,
-        hasTopOverscroll: Boolean,
         canScrollUp: Boolean,
+        innerCanScrollUp: Boolean,
         scrollY: Int,
         dy: Float,
         dx: Float,
-        touchSlop: Float
+        pullSlop: Float
     ): Boolean =
         canPullFromTop &&
-            hasTopOverscroll &&
             !canScrollUp &&
+            !innerCanScrollUp &&
             scrollY <= 0 &&
-            dy > touchSlop &&
-            dy > dx * 1.5f
+            dy > pullSlop &&
+            dy > dx * 1.8f
 }
 
 /**
@@ -115,65 +109,75 @@ fun WebView.applyWebViewDarkMode(useDarkWebView: Boolean, themeMode: AppThemeMod
 }
 
 /**
- * [WebView] subclass that reports active touch-driven top overscroll so pull-to-refresh
- * does not hijack upward scrolling in root or inner DOM scroll containers.
+ * Minimal JS bridge updated on passive `touchstart`/`scroll` events so pull-to-refresh
+ * respects inner CSS scroll containers (`overflow-y: auto`/`scroll`) without relying on
+ * inconsistent Chromium `overScrollBy` callbacks.
  */
-class PullToRefreshWebView(context: Context) : WebView(context) {
-    var onTopOverscroll: (() -> Unit)? = null
+class WebViewScrollBridge {
+    @Volatile
+    var canScrollUp: Boolean = false
 
-    override fun overScrollBy(
-        deltaX: Int,
-        deltaY: Int,
-        scrollX: Int,
-        scrollY: Int,
-        scrollRangeX: Int,
-        scrollRangeY: Int,
-        maxOverScrollX: Int,
-        maxOverScrollY: Int,
-        isTouchEvent: Boolean
-    ): Boolean {
-        if (WebViewPullToRefresh.isTopOverscroll(isTouchEvent, deltaX, deltaY, scrollY)) {
-            onTopOverscroll?.invoke()
-        }
-        return super.overScrollBy(
-            deltaX,
-            deltaY,
-            scrollX,
-            scrollY,
-            scrollRangeX,
-            scrollRangeY,
-            maxOverScrollX,
-            maxOverScrollY,
-            isTouchEvent
-        )
+    @JavascriptInterface
+    fun reportCanScrollUp(value: Boolean) {
+        canScrollUp = value
+    }
+
+    companion object {
+        const val JS_NAME: String = "__bingPtrBridge"
+
+        const val SCROLL_PROBE_JS: String = """
+            (function() {
+              if (window.__bingPtrBound) return;
+              window.__bingPtrBound = true;
+              function isScrollableY(el) {
+                var s = window.getComputedStyle(el);
+                var oy = s && s.overflowY;
+                return (oy === 'auto' || oy === 'scroll' || oy === 'overlay') && el.scrollHeight > el.clientHeight;
+              }
+              function canTargetScrollUp(target) {
+                if ((window.scrollY || 0) > 1) return true;
+                var docEl = document.scrollingElement || document.documentElement;
+                if (docEl && docEl.scrollTop > 1) return true;
+                var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+                while (el && el !== document.documentElement && el !== document.body) {
+                  if (el.scrollTop > 1 && isScrollableY(el)) return true;
+                  el = el.parentElement;
+                }
+                return false;
+              }
+              function report(target) {
+                if (window.__bingPtrBridge && window.__bingPtrBridge.reportCanScrollUp) {
+                  window.__bingPtrBridge.reportCanScrollUp(canTargetScrollUp(target));
+                }
+              }
+              document.addEventListener('touchstart', function(e) { report(e.target); }, { capture: true, passive: true });
+              document.addEventListener('scroll', function(e) { report(e.target); }, { capture: true, passive: true });
+              report(null);
+            })();
+        """
     }
 }
 
 /**
- * Bridges top-of-page overscrolled downward drags on a [WebView] to Compose pull-to-refresh state.
+ * Bridges top-of-page downward drags on a [WebView] to Compose pull-to-refresh state,
+ * respecting both native vertical scroll and inner DOM scroll containers.
  */
 @SuppressLint("ClickableViewAccessibility")
 fun WebView.attachPullToRefreshTouchBridge(
     thresholdPx: Float,
     isEnabled: () -> Boolean,
+    isInnerScrollUp: () -> Boolean = { false },
     onPullFraction: (Float) -> Unit,
     onRelease: (shouldRefresh: Boolean) -> Unit
 ) {
     val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    val pullSlop = touchSlop * 1.5f
     var startX = 0f
     var startY = 0f
     var pullStartY = 0f
     var isPulling = false
     var canPullFromTop = false
-    var hasTopOverscroll = false
     var lastFraction = 0f
-
-    val ptrWebView = this as? PullToRefreshWebView
-    ptrWebView?.onTopOverscroll = {
-        if (canPullFromTop && !isPulling && isEnabled()) {
-            hasTopOverscroll = true
-        }
-    }
 
     setOnTouchListener { view, event ->
         when (event.actionMasked) {
@@ -182,13 +186,13 @@ fun WebView.attachPullToRefreshTouchBridge(
                 startY = event.y
                 pullStartY = event.y
                 isPulling = false
-                hasTopOverscroll = false
                 lastFraction = 0f
                 canPullFromTop = WebViewPullToRefresh.canStartPull(
                     scrollY = view.scrollY,
                     isEnabled = isEnabled(),
                     pointerCount = event.pointerCount,
-                    canScrollUp = view.canScrollVertically(-1)
+                    canScrollUp = view.canScrollVertically(-1),
+                    innerCanScrollUp = isInnerScrollUp()
                 )
                 false
             }
@@ -201,7 +205,6 @@ fun WebView.attachPullToRefreshTouchBridge(
                         onRelease(false)
                     }
                     canPullFromTop = false
-                    hasTopOverscroll = false
                     return@setOnTouchListener false
                 }
 
@@ -210,19 +213,19 @@ fun WebView.attachPullToRefreshTouchBridge(
 
                 if (!isPulling) {
                     val canScrollUp = view.canScrollVertically(-1)
-                    if (!canPullFromTop || view.scrollY > 0 || canScrollUp) {
+                    val innerScrollUp = isInnerScrollUp()
+                    if (!canPullFromTop || view.scrollY > 0 || canScrollUp || innerScrollUp) {
                         canPullFromTop = false
-                        hasTopOverscroll = false
                         return@setOnTouchListener false
                     }
                     if (WebViewPullToRefresh.shouldEngagePull(
                             canPullFromTop = canPullFromTop,
-                            hasTopOverscroll = hasTopOverscroll,
                             canScrollUp = canScrollUp,
+                            innerCanScrollUp = innerScrollUp,
                             scrollY = view.scrollY,
                             dy = dy,
                             dx = dx,
-                            touchSlop = touchSlop
+                            pullSlop = pullSlop
                         )
                     ) {
                         isPulling = true
@@ -237,7 +240,6 @@ fun WebView.attachPullToRefreshTouchBridge(
                         return@setOnTouchListener true
                     } else if (dy < -touchSlop || dx > touchSlop) {
                         canPullFromTop = false
-                        hasTopOverscroll = false
                         return@setOnTouchListener false
                     }
                     return@setOnTouchListener false
@@ -251,7 +253,6 @@ fun WebView.attachPullToRefreshTouchBridge(
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 canPullFromTop = false
-                hasTopOverscroll = false
                 if (isPulling) {
                     isPulling = false
                     val shouldRefresh = event.actionMasked == MotionEvent.ACTION_UP &&
