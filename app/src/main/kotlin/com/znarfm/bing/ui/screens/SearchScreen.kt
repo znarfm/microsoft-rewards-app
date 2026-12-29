@@ -112,6 +112,7 @@ import com.znarfm.bing.ui.components.ExpressiveWavyProgress
 import com.znarfm.bing.ui.components.LoginReminderDialog
 import com.znarfm.bing.ui.components.UpdateAvailableDialog
 import com.znarfm.bing.ui.theme.AppThemeMode
+import com.znarfm.bing.utils.PullToRefreshWebView
 import com.znarfm.bing.utils.applyWebViewDarkMode
 import com.znarfm.bing.utils.attachPullToRefreshTouchBridge
 import com.znarfm.bing.utils.configureRewardsWebView
@@ -161,7 +162,7 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
         var mainFrameFailed = false
         var mainFrameErrorDesc: String? = null
 
-        WebView(context).apply {
+        PullToRefreshWebView(context).apply {
             configureRewardsWebView()
             applyWebViewDarkMode(useDarkWebView, uiState.themeMode)
             settings.mediaPlaybackRequiresUserGesture = true
@@ -674,6 +675,7 @@ private fun WebViewCard(
             }
         )
         onDispose {
+            (persistentWebView as? PullToRefreshWebView)?.onTopOverscroll = null
             persistentWebView.setOnTouchListener(null)
         }
     }

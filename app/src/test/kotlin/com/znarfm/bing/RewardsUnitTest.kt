@@ -531,6 +531,8 @@ class RewardsUnitTest {
     fun `WebViewPullToRefresh guards block pull and refresh when disabled scrolled or multitouch`() {
         val ptr = com.znarfm.bing.utils.WebViewPullToRefresh
         assertTrue(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1))
+        assertTrue(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1, canScrollUp = false))
+        assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1, canScrollUp = true))
         assertFalse(ptr.canStartPull(scrollY = 1, isEnabled = true, pointerCount = 1))
         assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = false, pointerCount = 1))
         assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 2))
@@ -539,6 +541,100 @@ class RewardsUnitTest {
         assertTrue(ptr.shouldTriggerRefresh(pullFraction = 1.3f, isEnabled = true))
         assertFalse(ptr.shouldTriggerRefresh(pullFraction = 0.99f, isEnabled = true))
         assertFalse(ptr.shouldTriggerRefresh(pullFraction = 1.2f, isEnabled = false))
+    }
+
+    @Test
+    fun `WebViewPullToRefresh isTopOverscroll requires touch upward drag at top`() {
+        val ptr = com.znarfm.bing.utils.WebViewPullToRefresh
+        assertTrue(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = -12, scrollY = 0))
+        assertTrue(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 5, deltaY = -12, scrollY = 0))
+        assertFalse(ptr.isTopOverscroll(isTouchEvent = false, deltaX = 0, deltaY = -12, scrollY = 0))
+        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = 12, scrollY = 0))
+        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = 0, scrollY = 0))
+        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 0, deltaY = -12, scrollY = 1))
+        assertFalse(ptr.isTopOverscroll(isTouchEvent = true, deltaX = 20, deltaY = -12, scrollY = 0))
+    }
+
+    @Test
+    fun `WebViewPullToRefresh shouldEngagePull requires overscroll and vertical drag`() {
+        val ptr = com.znarfm.bing.utils.WebViewPullToRefresh
+        assertTrue(
+            ptr.shouldEngagePull(
+                canPullFromTop = true,
+                hasTopOverscroll = true,
+                canScrollUp = false,
+                scrollY = 0,
+                dy = 40f,
+                dx = 5f,
+                touchSlop = 16f
+            )
+        )
+        assertFalse(
+            ptr.shouldEngagePull(
+                canPullFromTop = true,
+                hasTopOverscroll = false,
+                canScrollUp = false,
+                scrollY = 0,
+                dy = 40f,
+                dx = 5f,
+                touchSlop = 16f
+            )
+        )
+        assertFalse(
+            ptr.shouldEngagePull(
+                canPullFromTop = false,
+                hasTopOverscroll = true,
+                canScrollUp = false,
+                scrollY = 0,
+                dy = 40f,
+                dx = 5f,
+                touchSlop = 16f
+            )
+        )
+        assertFalse(
+            ptr.shouldEngagePull(
+                canPullFromTop = true,
+                hasTopOverscroll = true,
+                canScrollUp = true,
+                scrollY = 0,
+                dy = 40f,
+                dx = 5f,
+                touchSlop = 16f
+            )
+        )
+        assertFalse(
+            ptr.shouldEngagePull(
+                canPullFromTop = true,
+                hasTopOverscroll = true,
+                canScrollUp = false,
+                scrollY = 10,
+                dy = 40f,
+                dx = 5f,
+                touchSlop = 16f
+            )
+        )
+        assertFalse(
+            ptr.shouldEngagePull(
+                canPullFromTop = true,
+                hasTopOverscroll = true,
+                canScrollUp = false,
+                scrollY = 0,
+                dy = 16f,
+                dx = 5f,
+                touchSlop = 16f
+            )
+        )
+        assertFalse(
+            ptr.shouldEngagePull(
+                canPullFromTop = true,
+                hasTopOverscroll = true,
+                canScrollUp = false,
+                scrollY = 0,
+                dy = 40f,
+                dx = 30f,
+                touchSlop = 16f
+            )
+        )
     }
 
     @Test

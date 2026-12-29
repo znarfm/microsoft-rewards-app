@@ -1,6 +1,7 @@
 package com.znarfm.bing.utils
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.os.Build
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -47,8 +48,35 @@ object WebViewPullToRefresh {
     fun shouldTriggerRefresh(pullFraction: Float, isEnabled: Boolean): Boolean =
         isEnabled && pullFraction >= 1f
 
-    fun canStartPull(scrollY: Int, isEnabled: Boolean, pointerCount: Int): Boolean =
-        isEnabled && scrollY <= 0 && pointerCount == 1
+    fun canStartPull(
+        scrollY: Int,
+        isEnabled: Boolean,
+        pointerCount: Int,
+        canScrollUp: Boolean = false
+    ): Boolean = isEnabled && scrollY <= 0 && !canScrollUp && pointerCount == 1
+
+    fun isTopOverscroll(
+        isTouchEvent: Boolean,
+        deltaX: Int,
+        deltaY: Int,
+        scrollY: Int
+    ): Boolean = isTouchEvent && deltaY < 0 && scrollY <= 0 && abs(deltaY) >= abs(deltaX)
+
+    fun shouldEngagePull(
+        canPullFromTop: Boolean,
+        hasTopOverscroll: Boolean,
+        canScrollUp: Boolean,
+        scrollY: Int,
+        dy: Float,
+        dx: Float,
+        touchSlop: Float
+    ): Boolean =
+        canPullFromTop &&
+            hasTopOverscroll &&
+            !canScrollUp &&
+            scrollY <= 0 &&
+            dy > touchSlop &&
+            dy > dx * 1.5f
 }
 
 /**
@@ -87,7 +115,42 @@ fun WebView.applyWebViewDarkMode(useDarkWebView: Boolean, themeMode: AppThemeMod
 }
 
 /**
- * Bridges top-of-page downward drags on a [WebView] to Compose pull-to-refresh state.
+ * [WebView] subclass that reports active touch-driven top overscroll so pull-to-refresh
+ * does not hijack upward scrolling in root or inner DOM scroll containers.
+ */
+class PullToRefreshWebView(context: Context) : WebView(context) {
+    var onTopOverscroll: (() -> Unit)? = null
+
+    override fun overScrollBy(
+        deltaX: Int,
+        deltaY: Int,
+        scrollX: Int,
+        scrollY: Int,
+        scrollRangeX: Int,
+        scrollRangeY: Int,
+        maxOverScrollX: Int,
+        maxOverScrollY: Int,
+        isTouchEvent: Boolean
+    ): Boolean {
+        if (WebViewPullToRefresh.isTopOverscroll(isTouchEvent, deltaX, deltaY, scrollY)) {
+            onTopOverscroll?.invoke()
+        }
+        return super.overScrollBy(
+            deltaX,
+            deltaY,
+            scrollX,
+            scrollY,
+            scrollRangeX,
+            scrollRangeY,
+            maxOverScrollX,
+            maxOverScrollY,
+            isTouchEvent
+        )
+    }
+}
+
+/**
+ * Bridges top-of-page overscrolled downward drags on a [WebView] to Compose pull-to-refresh state.
  */
 @SuppressLint("ClickableViewAccessibility")
 fun WebView.attachPullToRefreshTouchBridge(
@@ -99,21 +162,33 @@ fun WebView.attachPullToRefreshTouchBridge(
     val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     var startX = 0f
     var startY = 0f
+    var pullStartY = 0f
     var isPulling = false
     var canPullFromTop = false
+    var hasTopOverscroll = false
     var lastFraction = 0f
+
+    val ptrWebView = this as? PullToRefreshWebView
+    ptrWebView?.onTopOverscroll = {
+        if (canPullFromTop && !isPulling && isEnabled()) {
+            hasTopOverscroll = true
+        }
+    }
 
     setOnTouchListener { view, event ->
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 startX = event.x
                 startY = event.y
+                pullStartY = event.y
                 isPulling = false
+                hasTopOverscroll = false
                 lastFraction = 0f
                 canPullFromTop = WebViewPullToRefresh.canStartPull(
                     scrollY = view.scrollY,
                     isEnabled = isEnabled(),
-                    pointerCount = event.pointerCount
+                    pointerCount = event.pointerCount,
+                    canScrollUp = view.canScrollVertically(-1)
                 )
                 false
             }
@@ -126,6 +201,7 @@ fun WebView.attachPullToRefreshTouchBridge(
                         onRelease(false)
                     }
                     canPullFromTop = false
+                    hasTopOverscroll = false
                     return@setOnTouchListener false
                 }
 
@@ -133,37 +209,49 @@ fun WebView.attachPullToRefreshTouchBridge(
                 val dx = abs(event.x - startX)
 
                 if (!isPulling) {
-                    if (!canPullFromTop || view.scrollY > 0) {
+                    val canScrollUp = view.canScrollVertically(-1)
+                    if (!canPullFromTop || view.scrollY > 0 || canScrollUp) {
                         canPullFromTop = false
+                        hasTopOverscroll = false
                         return@setOnTouchListener false
                     }
-                    if (dy > touchSlop && dy > dx * 1.5f) {
+                    if (WebViewPullToRefresh.shouldEngagePull(
+                            canPullFromTop = canPullFromTop,
+                            hasTopOverscroll = hasTopOverscroll,
+                            canScrollUp = canScrollUp,
+                            scrollY = view.scrollY,
+                            dy = dy,
+                            dx = dx,
+                            touchSlop = touchSlop
+                        )
+                    ) {
                         isPulling = true
+                        pullStartY = event.y
                         val cancelEvent = MotionEvent.obtain(event).apply {
                             action = MotionEvent.ACTION_CANCEL
                         }
                         view.onTouchEvent(cancelEvent)
                         cancelEvent.recycle()
-                        lastFraction = WebViewPullToRefresh.computePullFraction(dy - touchSlop, thresholdPx)
-                        onPullFraction(lastFraction)
+                        lastFraction = 0f
+                        onPullFraction(0f)
                         return@setOnTouchListener true
                     } else if (dy < -touchSlop || dx > touchSlop) {
                         canPullFromTop = false
+                        hasTopOverscroll = false
                         return@setOnTouchListener false
                     }
                     return@setOnTouchListener false
                 }
 
-                lastFraction = if (dy <= touchSlop) {
-                    0f
-                } else {
-                    WebViewPullToRefresh.computePullFraction(dy - touchSlop, thresholdPx)
-                }
+                val pullDy = event.y - pullStartY
+                lastFraction = WebViewPullToRefresh.computePullFraction(pullDy, thresholdPx)
                 onPullFraction(lastFraction)
                 true
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                canPullFromTop = false
+                hasTopOverscroll = false
                 if (isPulling) {
                     isPulling = false
                     val shouldRefresh = event.actionMasked == MotionEvent.ACTION_UP &&
