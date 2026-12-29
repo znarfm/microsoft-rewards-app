@@ -118,7 +118,7 @@ class WebViewScrollBridge {
     var canScrollUp: Boolean = false
 
     @JavascriptInterface
-    fun setCanScrollUp(value: Boolean) {
+    fun reportCanScrollUp(value: Boolean) {
         canScrollUp = value
     }
 
@@ -146,8 +146,8 @@ class WebViewScrollBridge {
                 return false;
               }
               function report(target) {
-                if (window.__bingPtrBridge && window.__bingPtrBridge.setCanScrollUp) {
-                  window.__bingPtrBridge.setCanScrollUp(canTargetScrollUp(target));
+                if (window.__bingPtrBridge && window.__bingPtrBridge.reportCanScrollUp) {
+                  window.__bingPtrBridge.reportCanScrollUp(canTargetScrollUp(target));
                 }
               }
               document.addEventListener('touchstart', function(e) { report(e.target); }, { capture: true, passive: true });
