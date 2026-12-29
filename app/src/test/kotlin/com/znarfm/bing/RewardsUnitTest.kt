@@ -513,4 +513,29 @@ class RewardsUnitTest {
             )
         )
     }
+
+    @Test
+    fun `WebViewPullToRefresh computePullFraction handles bounds and invalid inputs`() {
+        val ptr = com.znarfm.bing.utils.WebViewPullToRefresh
+        assertEquals(0f, ptr.computePullFraction(dragDyPx = 0f, thresholdPx = 100f), 0.001f)
+        assertEquals(0f, ptr.computePullFraction(dragDyPx = -20f, thresholdPx = 100f), 0.001f)
+        assertEquals(0f, ptr.computePullFraction(dragDyPx = 50f, thresholdPx = 0f), 0.001f)
+        assertEquals(0.5f, ptr.computePullFraction(dragDyPx = 50f, thresholdPx = 100f), 0.001f)
+        assertEquals(1f, ptr.computePullFraction(dragDyPx = 100f, thresholdPx = 100f), 0.001f)
+        assertEquals(1.5f, ptr.computePullFraction(dragDyPx = 250f, thresholdPx = 100f), 0.001f)
+    }
+
+    @Test
+    fun `WebViewPullToRefresh guards block pull and refresh when disabled scrolled or multitouch`() {
+        val ptr = com.znarfm.bing.utils.WebViewPullToRefresh
+        assertTrue(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 1))
+        assertFalse(ptr.canStartPull(scrollY = 1, isEnabled = true, pointerCount = 1))
+        assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = false, pointerCount = 1))
+        assertFalse(ptr.canStartPull(scrollY = 0, isEnabled = true, pointerCount = 2))
+
+        assertTrue(ptr.shouldTriggerRefresh(pullFraction = 1f, isEnabled = true))
+        assertTrue(ptr.shouldTriggerRefresh(pullFraction = 1.3f, isEnabled = true))
+        assertFalse(ptr.shouldTriggerRefresh(pullFraction = 0.99f, isEnabled = true))
+        assertFalse(ptr.shouldTriggerRefresh(pullFraction = 1.2f, isEnabled = false))
+    }
 }

@@ -77,6 +77,8 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -86,11 +88,13 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -107,6 +111,7 @@ import com.znarfm.bing.ui.components.ExpressiveWavyProgress
 import com.znarfm.bing.ui.components.LoginReminderDialog
 import com.znarfm.bing.ui.components.UpdateAvailableDialog
 import com.znarfm.bing.ui.theme.AppThemeMode
+import com.znarfm.bing.utils.attachPullToRefreshTouchBridge
 import com.znarfm.bing.utils.configureRewardsWebView
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -424,6 +429,8 @@ fun SearchScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                             uiState = uiState,
                             viewModel = viewModel,
                             persistentWebView = persistentWebView,
+                            isSearching = isSearching,
+                            isPageLoading = isPageLoading,
                             useSideBySide = useSideBySide,
                             controlsWidth = controlsWidth,
                             backProgress = backProgress,
@@ -553,6 +560,8 @@ private fun SearchTabContent(
     uiState: AppUiState,
     viewModel: SearchViewModel,
     persistentWebView: WebView,
+    isSearching: Boolean,
+    isPageLoading: Boolean,
     useSideBySide: Boolean,
     controlsWidth: Dp,
     onStartSearch: () -> Unit,
@@ -568,6 +577,8 @@ private fun SearchTabContent(
         ) {
             WebViewCard(
                 persistentWebView = persistentWebView,
+                isSearching = isSearching,
+                isPageLoading = isPageLoading,
                 backProgress = backProgress,
                 modifier = Modifier
                     .weight(1f)
@@ -593,6 +604,8 @@ private fun SearchTabContent(
         ) {
             WebViewCard(
                 persistentWebView = persistentWebView,
+                isSearching = isSearching,
+                isPageLoading = isPageLoading,
                 backProgress = backProgress,
                 modifier = Modifier
                     .weight(1f)
@@ -612,12 +625,57 @@ private fun SearchTabContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WebViewCard(
     persistentWebView: WebView,
+    isSearching: Boolean,
+    isPageLoading: Boolean,
     backProgress: Float,
     modifier: Modifier = Modifier
 ) {
+    val pullToRefreshState = rememberPullToRefreshState()
+    var isRefreshing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val currentIsSearching by rememberUpdatedState(isSearching)
+    val thresholdPx = with(LocalDensity.current) {
+        PullToRefreshDefaults.PositionalThreshold.toPx()
+    }
+
+    DisposableEffect(persistentWebView, thresholdPx) {
+        persistentWebView.attachPullToRefreshTouchBridge(
+            thresholdPx = thresholdPx,
+            isEnabled = { !currentIsSearching },
+            onPullFraction = { fraction ->
+                scope.launch { pullToRefreshState.snapTo(fraction) }
+            },
+            onRelease = { shouldRefresh ->
+                if (shouldRefresh && !currentIsSearching) {
+                    isRefreshing = true
+                    persistentWebView.reload()
+                    scope.launch { pullToRefreshState.animateToThreshold() }
+                } else {
+                    scope.launch { pullToRefreshState.animateToHidden() }
+                }
+            }
+        )
+        onDispose {
+            persistentWebView.setOnTouchListener(null)
+        }
+    }
+
+    LaunchedEffect(isPageLoading, isSearching) {
+        if (isSearching) {
+            if (isRefreshing || pullToRefreshState.distanceFraction > 0f) {
+                isRefreshing = false
+                pullToRefreshState.animateToHidden()
+            }
+        } else if (isRefreshing && !isPageLoading) {
+            isRefreshing = false
+            pullToRefreshState.animateToHidden()
+        }
+    }
+
     Card(
         modifier = modifier.graphicsLayer {
             if (backProgress > 0f) {
@@ -638,6 +696,11 @@ private fun WebViewCard(
                     (persistentWebView.parent as? ViewGroup)?.removeView(persistentWebView)
                     persistentWebView
                 }
+            )
+            PullToRefreshDefaults.LoadingIndicator(
+                state = pullToRefreshState,
+                isRefreshing = isRefreshing,
+                modifier = Modifier.align(Alignment.TopCenter)
             )
         }
     }
