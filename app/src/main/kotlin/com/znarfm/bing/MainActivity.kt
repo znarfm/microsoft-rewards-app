@@ -93,6 +93,8 @@ class MainActivity : ComponentActivity() {
             MicrosoftRewardsTheme(themeMode = uiState.themeMode) {
                 if (!uiState.isLoggedIn) {
                     LoginScreen(
+                        themeMode = uiState.themeMode,
+                        webViewDarkMode = uiState.webViewDarkMode,
                         onLoggedIn = { viewModel.setLoggedIn(true) }
                     )
                 } else {

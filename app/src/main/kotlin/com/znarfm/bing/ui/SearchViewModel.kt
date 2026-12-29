@@ -73,6 +73,7 @@ class SearchViewModel(application: Application, val prefs: PreferencesRepository
         isLoggedIn = prefs.isLoggedIn,
         themeMode = prefs.themeMode,
         amoledOverlay = prefs.amoledOverlay,
+        webViewDarkMode = prefs.webViewDarkMode,
         dimScreenDuringSearch = prefs.dimScreenDuringSearch,
         proximityScreenOff = prefs.proximityScreenOff,
         keepScreenOn = prefs.keepScreenOn,
@@ -143,6 +144,11 @@ class SearchViewModel(application: Application, val prefs: PreferencesRepository
     fun setAmoledOverlay(enabled: Boolean) {
         prefs.amoledOverlay = enabled
         _uiState.update { it.copy(amoledOverlay = enabled, overlayDismissed = false) }
+    }
+
+    fun setWebViewDarkMode(enabled: Boolean) {
+        prefs.webViewDarkMode = enabled
+        _uiState.update { it.copy(webViewDarkMode = enabled) }
     }
 
     fun dismissAmoledOverlay() {

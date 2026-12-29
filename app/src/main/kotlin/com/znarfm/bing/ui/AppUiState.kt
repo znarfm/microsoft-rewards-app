@@ -20,6 +20,7 @@ data class AppUiState(
     val isLoggedIn: Boolean = false,
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val amoledOverlay: Boolean = false,
+    val webViewDarkMode: Boolean = true,
     val overlayDismissed: Boolean = false,
     val dimScreenDuringSearch: Boolean = false,
     val proximityScreenOff: Boolean = false,

@@ -25,12 +25,14 @@ class RewardsUnitTest {
         assertEquals("flutter.search_delay", PreferencesRepository.KEY_SEARCH_DELAY)
         assertEquals("flutter.theme_mode", PreferencesRepository.KEY_THEME_MODE)
         assertEquals("flutter.amoled_screen_off", PreferencesRepository.KEY_AMOLED_SCREEN_OFF)
+        assertEquals("flutter.webview_dark_mode", PreferencesRepository.KEY_WEBVIEW_DARK_MODE)
         assertEquals("flutter.dim_screen_during_search", PreferencesRepository.KEY_DIM_SCREEN_DURING_SEARCH)
         assertEquals("flutter.proximity_screen_off", PreferencesRepository.KEY_PROXIMITY_SCREEN_OFF)
         assertEquals("flutter.completion_streak", PreferencesRepository.KEY_COMPLETION_STREAK)
         assertEquals("flutter.best_streak", PreferencesRepository.KEY_BEST_STREAK)
         assertEquals("flutter.auto_check_updates", PreferencesRepository.KEY_AUTO_CHECK_UPDATES)
         assertTrue(PreferencesRepository.DEFAULT_AUTO_CHECK_UPDATES)
+        assertTrue(PreferencesRepository.DEFAULT_WEBVIEW_DARK_MODE)
         assertFalse(PreferencesRepository.DEFAULT_DIM_SCREEN_DURING_SEARCH)
         assertFalse(PreferencesRepository.DEFAULT_PROXIMITY_SCREEN_OFF)
     }
@@ -537,5 +539,25 @@ class RewardsUnitTest {
         assertTrue(ptr.shouldTriggerRefresh(pullFraction = 1.3f, isEnabled = true))
         assertFalse(ptr.shouldTriggerRefresh(pullFraction = 0.99f, isEnabled = true))
         assertFalse(ptr.shouldTriggerRefresh(pullFraction = 1.2f, isEnabled = false))
+    }
+
+    @Test
+    fun `shouldUseWebViewDarkMode respects toggle and theme mode`() {
+        assertFalse(com.znarfm.bing.utils.shouldUseWebViewDarkMode(false, AppThemeMode.DARK, systemDark = true))
+        assertFalse(com.znarfm.bing.utils.shouldUseWebViewDarkMode(false, AppThemeMode.AMOLED, systemDark = true))
+        assertFalse(com.znarfm.bing.utils.shouldUseWebViewDarkMode(true, AppThemeMode.LIGHT, systemDark = true))
+        assertFalse(com.znarfm.bing.utils.shouldUseWebViewDarkMode(true, AppThemeMode.SYSTEM, systemDark = false))
+        assertTrue(com.znarfm.bing.utils.shouldUseWebViewDarkMode(true, AppThemeMode.SYSTEM, systemDark = true))
+        assertTrue(com.znarfm.bing.utils.shouldUseWebViewDarkMode(true, AppThemeMode.DARK, systemDark = false))
+        assertTrue(com.znarfm.bing.utils.shouldUseWebViewDarkMode(true, AppThemeMode.AMOLED, systemDark = false))
+    }
+
+    @Test
+    fun `resolveWebViewBackgroundArgb returns light dark or amoled background`() {
+        assertEquals(0xFFFFFFFF.toInt(), com.znarfm.bing.utils.resolveWebViewBackgroundArgb(false, AppThemeMode.AMOLED))
+        assertEquals(0xFFFFFFFF.toInt(), com.znarfm.bing.utils.resolveWebViewBackgroundArgb(false, AppThemeMode.DARK))
+        assertEquals(0xFF111318.toInt(), com.znarfm.bing.utils.resolveWebViewBackgroundArgb(true, AppThemeMode.DARK))
+        assertEquals(0xFF111318.toInt(), com.znarfm.bing.utils.resolveWebViewBackgroundArgb(true, AppThemeMode.SYSTEM))
+        assertEquals(0xFF000000.toInt(), com.znarfm.bing.utils.resolveWebViewBackgroundArgb(true, AppThemeMode.AMOLED))
     }
 }

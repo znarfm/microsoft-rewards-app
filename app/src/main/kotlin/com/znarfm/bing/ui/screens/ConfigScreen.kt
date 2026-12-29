@@ -217,7 +217,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
             Spacer(modifier = Modifier.height(12.dp))
 
             val isAmoled = uiState.themeMode == AppThemeMode.AMOLED
-            val displaySwitchCount = if (isAmoled) 4 else 3
+            val displaySwitchCount = if (isAmoled) 5 else 4
 
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 AnimatedVisibility(
@@ -245,12 +245,22 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                 }
 
                 ConfigSwitchRow(
+                    icon = Icons.Rounded.DarkMode,
+                    title = "Dark mode for web pages",
+                    subtitle = "Darken Bing & Microsoft pages when app uses a dark theme",
+                    checked = uiState.webViewDarkMode,
+                    onCheckedChange = { viewModel.setWebViewDarkMode(it) },
+                    index = if (isAmoled) 1 else 0,
+                    count = displaySwitchCount
+                )
+
+                ConfigSwitchRow(
                     icon = Icons.Rounded.ScreenLockPortrait,
                     title = "Keep screen on during search",
                     subtitle = "Prevents phone from sleeping while automating",
                     checked = uiState.keepScreenOn,
                     onCheckedChange = { viewModel.setKeepScreenOn(it) },
-                    index = if (isAmoled) 1 else 0,
+                    index = if (isAmoled) 2 else 1,
                     count = displaySwitchCount
                 )
 
@@ -260,7 +270,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                     subtitle = "Lower backlight to minimum while automating",
                     checked = uiState.dimScreenDuringSearch,
                     onCheckedChange = { viewModel.setDimScreenDuringSearch(it) },
-                    index = if (isAmoled) 2 else 1,
+                    index = if (isAmoled) 3 else 2,
                     count = displaySwitchCount
                 )
 
@@ -270,7 +280,7 @@ fun ConfigScreen(uiState: AppUiState, viewModel: SearchViewModel, onExitApp: () 
                     subtitle = "Turn display off when face-down or in pocket during search",
                     checked = uiState.proximityScreenOff,
                     onCheckedChange = { viewModel.setProximityScreenOff(it) },
-                    index = if (isAmoled) 3 else 2,
+                    index = if (isAmoled) 4 else 3,
                     count = displaySwitchCount
                 )
             }
